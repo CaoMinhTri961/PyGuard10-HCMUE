@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyGuard 10 – Trợ lý AI Sư phạm Sửa lỗi &amp; Hoàn thiện Python lớp 10 (HCMUE)</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- CodeMirror 5 (Python Editor) -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/lib/codemirror.min.css"
+  />
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/lib/codemirror.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/mode/python/python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/addon/edit/matchbrackets.min.js"></script>
+
+  <!-- Pyodide (Client-side CPython WebAssembly) -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js"></script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🛡️</div>
+      <div>
+        <div class="brand-title">PyGuard 10 <span class="brand-tag">Tin học 10 · GDPT 2018</span></div>
+        <div class="brand-sub">Trợ lý AI tạo sinh có rào chắn sư phạm hỗ trợ sửa lỗi &amp; hoàn thiện Python · HCMUE</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <label class="student-badge" title="Mã học sinh ẩn danh dùng cho nhật ký thực nghiệm">
+        <span>Mã HS:</span>
+        <input id="student-id-input" type="text" value="HS_10A1_01" maxlength="24" />
+      </label>
+
+      <span id="pyodide-status-pill" class="status-pill status-loading">Đang khởi tạo Python...</span>
+      <span id="ai-mode-pill" class="status-pill status-ai">AI: Demo cục bộ</span>
+
+      <button id="btn-open-settings" class="btn btn-outline">⚙️ Cài đặt AI</button>
+      <button id="btn-open-logs" class="btn btn-outline">
+        📊 Nhật ký <span id="log-count-badge" class="count-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN WORKBENCH -->
+  <main class="workbench">
+    <!-- CỘT 1: NGÂN HÀNG BÀI TẬP & BỘ KIỂM THỬ -->
+    <section class="panel panel-left">
+      <div class="panel-header">
+        <h2>📚 Bài tập Chủ đề F – Tin học 10</h2>
+      </div>
+
+      <div id="exercise-list" class="exercise-list" role="list"></div>
+
+      <div class="problem-card">
+        <div class="problem-meta-row">
+          <span id="ex-header-code" class="pill pill-info">Bài 1</span>
+          <span id="ex-target-error" class="pill pill-warn">Lỗi cú pháp</span>
+        </div>
+        <h3 id="ex-header-title" class="problem-title">Đang tải...</h3>
+        <div id="ex-curriculum-ref" class="curriculum-ref"></div>
+        <p id="ex-description" class="problem-desc"></p>
+      </div>
+
+      <div class="testcases-card">
+        <div class="sub-header">
+          <h3>🧪 Bộ dữ liệu kiểm thử (Thường &amp; Vùng biên)</h3>
+          <span id="test-summary-badge" class="pill pill-neutral">0/0 đạt</span>
+        </div>
+        <div class="table-scroll">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Test Case</th>
+                <th>Đầu vào</th>
+                <th>Mong đợi</th>
+                <th>Thực tế</th>
+                <th>Kết quả</th>
+              </tr>
+            </thead>
+            <tbody id="test-cases-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT 2: TRÌNH SOẠN THẢO PYTHON & PHÂN TÍCH GỠ LỖI -->
+    <section class="panel panel-center">
+      <div class="panel-header editor-toolbar">
+        <h2>💻 Trình soạn thảo Python</h2>
+        <div class="toolbar-btns">
+          <button id="btn-reset-code" class="btn btn-ghost" title="Khôi phục mã lỗi ban đầu">
+            ↺ Khôi phục
+          </button>
+          <button id="btn-run" class="btn btn-primary">
+            ▶ Chạy &amp; Kiểm thử
+          </button>
+        </div>
+      </div>
+
+      <div class="editor-wrapper">
+        <textarea id="code-editor" spellcheck="false"></textarea>
+      </div>
+
+      <div class="diag-container">
+        <div class="diag-tabs" role="tablist">
+          <button class="diag-tab-btn active" data-tab="output" role="tab">
+            🔍 Kết quả &amp; Phân loại lỗi
+          </button>
+          <button class="diag-tab-btn" data-tab="trace" role="tab">
+            🔎 Theo dõi biến (Variable Trace)
+          </button>
+          <button class="diag-tab-btn" data-tab="quality" role="tab">
+            ⭐ Đánh giá Hoàn thiện (Rubric)
+          </button>
+        </div>
+
+        <div class="diag-body">
+          <div id="output-panel" class="diag-tab-pane active"></div>
+          <div id="trace-panel" class="diag-tab-pane"></div>
+          <div id="quality-panel" class="diag-tab-pane"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT 3: TRỢ LÝ AI 4 TẦNG CÓ RÀO CHẮN & NHẬT KÝ PHẢN TƯ -->
+    <section class="panel panel-right">
+      <div class="panel-header">
+        <h2>🤖 Trợ lý AI Sư phạm (Giàn giáo 4 tầng)</h2>
+      </div>
+
+      <div class="tier-section">
+        <div class="tier-caption">
+          Mở khóa tuần tự gắn kiểm chứng chỉnh sửa AST (hàng rào 3 lớp chống lộ đáp án):
+        </div>
+        <div class="tier-grid">
+          <button id="btn-tier-1" class="tier-btn locked" disabled>
+            <span class="lock-icon">🔒</span>
+            <div>
+              <strong>Tầng 1</strong>
+              <small>Thông dịch lỗi</small>
+            </div>
+          </button>
+          <button id="btn-tier-2" class="tier-btn locked" disabled>
+            <span class="lock-icon">🔒</span>
+            <div>
+              <strong>Tầng 2</strong>
+              <small>Socratic &amp; Phản ví dụ</small>
+            </div>
+          </button>
+          <button id="btn-tier-3" class="tier-btn locked" disabled>
+            <span class="lock-icon">🔒</span>
+            <div>
+              <strong>Tầng 3</strong>
+              <small>SGK &amp; Mã giả</small>
+            </div>
+          </button>
+          <button id="btn-tier-4" class="tier-btn tier-refine locked" disabled>
+            <span class="lock-icon">🔒</span>
+            <div>
+              <strong>Tầng 4</strong>
+              <small>Hoàn thiện (≥80%)</small>
+            </div>
+          </button>
+        </div>
+
+        <div id="tier-unlock-hint" class="tier-unlock-hint">
+          Nhấn <strong>▶ Chạy &amp; Kiểm thử</strong> trước để mở Tầng 1.
+        </div>
+
+        <div class="question-row">
+          <input
+            id="student-question"
+            type="text"
+            placeholder="(Tùy chọn) Ghi thắc mắc cụ thể trước khi bấm chọn Tầng..."
+          />
+        </div>
+      </div>
+
+      <div id="ai-response-box" class="ai-response-box"></div>
+
+      <!-- NHẬT KÝ PHẢN TƯ (REFLECTIVE DEBUGGING - Fang et al., 2025) -->
+      <div class="reflection-card">
+        <div class="sub-header">
+          <h3>📝 Nhật ký phản tư sau sửa lỗi</h3>
+          <span class="pill pill-info">RGD Strategy</span>
+        </div>
+        <div class="reflection-controls">
+          <select id="reflection-error-type" aria-label="Loại lỗi em vừa gặp">
+            <option value="syntax">Em vừa sửa: Lỗi cú pháp (Syntax / Indentation)</option>
+            <option value="runtime">Em vừa sửa: Lỗi ngoại lệ / thực thi (Runtime)</option>
+            <option value="logic" selected>Em vừa sửa: Lỗi ngữ nghĩa / logic / vùng biên</option>
+            <option value="refinement">Em vừa thực hiện: Hoàn thiện &amp; tối ưu mã nguồn</option>
+          </select>
+          <textarea
+            id="reflection-text"
+            rows="2"
+            placeholder="Ghi ngắn 1–2 câu: Nguyên nhân lỗi vừa rồi là gì? Lần sau em sẽ kiểm tra thế nào để tránh lặp lại?"
+          ></textarea>
+          <button id="btn-save-reflection" class="btn btn-secondary">
+            💾 Lưu vào Nhật ký thực nghiệm
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CÀI ĐẶT AI API -->
+  <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Cấu hình Nguồn AI Tạo sinh</h3>
+        <button class="icon-btn" data-close-modal aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="setting-mode">Chế độ vận hành Trợ lý AI</label>
+          <select id="setting-mode">
+            <option value="offline_demo">Chế độ Demo Sư phạm cục bộ (Offline – Không cần API Key)</option>
+            <option value="gemini">Google Gemini API (Khuyên dùng – Có gói miễn phí)</option>
+            <option value="openai">OpenAI-Compatible API (OpenAI / OpenRouter / Groq / Ollama)</option>
+          </select>
+        </div>
+
+        <div id="fields-offline" class="info-callout">
+          <strong>Chế độ Demo Sư phạm cục bộ:</strong> Hoạt động tức thì mà không cần API Key.
+          Hệ thống kết hợp kết quả phân tích AST/Traceback/Test từ Pyodide với bộ kịch bản gợi ý 4 tầng chuẩn Tin học 10 để demo trọn vẹn luồng nghiên cứu.
+        </div>
+
+        <div id="fields-gemini" style="display:none;">
+          <div class="form-group">
+            <label for="setting-gemini-key">Google Gemini API Key</label>
+            <input id="setting-gemini-key" type="password" placeholder="AIza..." />
+            <small>Chỉ lưu cục bộ trong trình duyệt máy này (localStorage). Lấy miễn phí tại Google AI Studio.</small>
+          </div>
+          <div class="form-group">
+            <label for="setting-gemini-model">Tên mô hình Gemini</label>
+            <input id="setting-gemini-model" type="text" value="gemini-2.5-flash" />
+          </div>
+        </div>
+
+        <div id="fields-openai" style="display:none;">
+          <div class="form-group">
+            <label for="setting-openai-url">Base URL (OpenAI-compatible)</label>
+            <input id="setting-openai-url" type="text" value="https://api.openai.com/v1" />
+          </div>
+          <div class="form-group">
+            <label for="setting-openai-key">API Key</label>
+            <input id="setting-openai-key" type="password" placeholder="sk-..." />
+          </div>
+          <div class="form-group">
+            <label for="setting-openai-model">Tên mô hình</label>
+            <input id="setting-openai-model" type="text" value="gpt-4o-mini" />
+          </div>
+        </div>
+
+        <div class="info-callout warn-callout">
+          🛡️ <strong>Lưu ý nghiên cứu:</strong> Ở mọi chế độ (kể cả Gemini/OpenAI), hệ thống áp dụng <strong>Hàng rào 3 lớp</strong>: Khóa tầng theo kiểm chứng AST, Quét câu lệnh lách luật đầu vào, và Hậu kiểm cắt mã đáp án đầu ra.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close-modal>Hủy</button>
+        <button id="btn-save-settings" class="btn btn-primary">Lưu cấu hình</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NHẬT KÝ NGHIÊN CỨU & XUẤT DỮ LIỆU -->
+  <div id="modal-logs" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>📊 Nhật ký Tương tác Nghiên cứu (Dữ liệu thực nghiệm Chương 4)</h3>
+        <button class="icon-btn" data-close-modal aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="log-stats-grid" class="stats-grid"></div>
+        <div class="table-scroll log-table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Giờ</th>
+                <th>Bài</th>
+                <th>Sự kiện</th>
+                <th>Phân loại lỗi</th>
+                <th>Test</th>
+                <th>Tầng AI</th>
+                <th>Hoàn thiện</th>
+                <th>Ghi chú / Phản tư</th>
+              </tr>
+            </thead>
+            <tbody id="log-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-clear-logs" class="btn btn-danger-outline">🗑️ Xóa nhật ký</button>
+        <div style="flex:1;"></div>
+        <button id="btn-export-json" class="btn btn-outline">⬇ Xuất JSON</button>
+        <button id="btn-export-csv" class="btn btn-primary">⬇ Xuất CSV (Excel / SPSS)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
