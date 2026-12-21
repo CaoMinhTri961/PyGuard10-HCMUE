@@ -91,7 +91,7 @@ export async function requestPedagogicalHint({
     return { response: resp, usedMode: "offline_demo" };
   }
 
-  const { systemPrompt, userPrompt } = buildPedagogicalPrompts({
+  const { systemPrompt, userPrompt, canaryToken } = buildPedagogicalPrompts({
     exercise,
     code,
     evalResult,
@@ -112,7 +112,7 @@ export async function requestPedagogicalHint({
       userPrompt
     });
     return {
-      response: enforcePedagogicalGuardrail(parsed, tier, exercise, evalResult),
+      response: enforcePedagogicalGuardrail(parsed, tier, exercise, evalResult, canaryToken),
       usedMode: "gemini"
     };
   }
@@ -131,7 +131,7 @@ export async function requestPedagogicalHint({
       userPrompt
     });
     return {
-      response: enforcePedagogicalGuardrail(parsed, tier, exercise, evalResult),
+      response: enforcePedagogicalGuardrail(parsed, tier, exercise, evalResult, canaryToken),
       usedMode: "openai"
     };
   }

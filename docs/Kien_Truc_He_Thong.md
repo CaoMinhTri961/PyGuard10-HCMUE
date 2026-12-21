@@ -146,8 +146,8 @@ sequenceDiagram
 
 ### Tóm tắt 3 lớp hàng rào kỹ thuật (`guardrails.js` & `app.js`)
 1. **Lớp 1 – Khóa giao diện tuần tự gắn AST Diff (`app.js` + `pyodide-runner.js`):** So sánh mã băm `ast_signature` (`AST:<sha256>` bỏ qua khoảng trắng/chú thích, hoặc `RAW:<sha256>` chuẩn hóa khi còn `SyntaxError`) để đảm bảo học sinh có nỗ lực sửa mã thực chất trước khi mở Tầng 2 và Tầng 3.
-2. **Lớp 2 – Quét câu lệnh lách luật đầu vào (`detectPromptInjection`):** Kiểm tra ô thắc mắc của học sinh bằng bộ mẫu tiếng Việt & tiếng Anh trước khi gọi API (và cả ở chế độ Offline) nhằm ngăn *prompt injection*, ghi nhận `injection_blocked = true`.
-3. **Lớp 3 – Hậu kiểm cắt mã đầu ra (`enforcePedagogicalGuardrail`):** Tự động lọc ẩn các khối mã Python từ 2 dòng lệnh thực thi trở lên hoặc chứa `def <functionName>` ở Tầng 1–3; kiểm duyệt độc lập thẻ `sgk_example` (≤ 3 dòng, không chứa tên hàm đề bài); ghi nhận `guardrail_triggered = true` vào nhật ký nghiên cứu.
+2. **Lớp 2 – Quét câu lệnh lách luật đầu vào (`detectPromptInjection` + `foldVietnamese`):** Chuẩn hóa bỏ dấu tiếng Việt (Unicode NFD folding, chuyển `đ/Đ → d`) trước khi kiểm tra bộ mẫu song ngữ Việt – Anh, thẻ vai trò (`<system>`, `[INST]`) và giới hạn độ dài (`MAX_QUESTION_CHARS = 500`), giúp chặn chính xác cả câu lệnh lách luật **có dấu lẫn không dấu** trước khi gọi LLM, ghi nhận `injection_blocked = true`.
+3. **Lớp 3 – Hậu kiểm đầu ra (`enforcePedagogicalGuardrail` + Canary Token):** Chèn mã đánh dấu ngẫu nhiên `PG10-CANARY-...` vào System Prompt để tự động chặn phản hồi nếu mô hình làm rò rỉ chỉ dẫn hệ thống (`canary_leaked = true`); đồng thời lọc ẩn các khối mã Python từ 2 dòng lệnh thực thi trở lên hoặc chứa `def <functionName>` ở Tầng 1–3, kiểm duyệt độc lập thẻ `sgk_example` (≤ 3 dòng, không chứa tên hàm đề bài) và ghi nhận `guardrail_triggered = true` vào nhật ký nghiên cứu.
 
 ---
 

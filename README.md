@@ -11,6 +11,8 @@
 ```text
 SPNC/
 ├── README.md                          # Tài liệu hướng dẫn tổng quan này
+├── index.html & .nojekyll             # Điểm vào tự động chuyển hướng cho GitHub Pages Live Demo
+├── .github/workflows/ci.yml           # GitHub Actions CI: tự chạy syntax check, unit tests & benchmark 70 ca mỗi lần push
 ├── bao_cao/                           # Thư mục riêng chứa báo cáo toàn quyển (.docx, tách khỏi phần web)
 │   ├── khung_bao_cao_chuan_HCMUE.docx # Báo cáo toàn quyển chuẩn HCMUE (24.300+ từ: Thủ tục, Mở đầu, Chương 1, Chương 2, Mục 4.1, Phụ lục, 44 TLTK APA 7th)
 │   └── tham_khao/                     # Tài liệu báo cáo mẫu tham khảo cục bộ (không đẩy lên GitHub)
@@ -18,6 +20,14 @@ SPNC/
 │   ├── De_Cuong_Chi_Tiet_HCMUE.md     # Đề cương chi tiết chuẩn Khoa CNTT - HCMUE (4 Chương, Rubric, Tiến độ 16 tuần)
 │   ├── Kien_Truc_He_Thong.md          # Tài liệu thiết kế kiến trúc PyGuard 10 (Mermaid, 4 tầng + AST Diff, Hàng rào 3 lớp, Log Schema)
 │   └── Ban_Thao_Muc_2_1_Khao_Sat_Thuc_Trang.md # Bản thảo Mục 2.1 Khảo sát thực trạng (dùng cho Chương 2)
+├── tests/
+│   ├── test_pyodide_harness.py        # Unit tests lõi Python AST, ast_signature, 4 trạng thái lỗi & Rubric (stdlib unittest)
+│   └── test_guardrails_and_logger.mjs # Unit tests Hàng rào 3 lớp (bỏ dấu tiếng Việt + Canary token) & ResearchLogger
+├── eval/
+│   ├── benchmark_dataset.json         # Tập kiểm chuẩn 70 kịch bản (Prompt Injection có/không dấu, Code-Leak, Canary, 4 trạng thái lỗi)
+│   ├── run_eval.mjs                   # Script chạy benchmark tái lập (không cần API key)
+│   ├── REPORT.md                      # Báo cáo số liệu đánh giá kỹ thuật tự động (phục vụ Chương 3 – Mục 3.5)
+│   └── results/metrics.json           # Dữ liệu kết quả benchmark thô
 ├── references/
 │   └── references.bib                 # 44 tài liệu chuẩn BibTeX (2 pháp quy, 4 trong nước, 13 nền tảng, 15 Q1, 10 CS Ed)
 └── prototype/                         # Bản mẫu Web App PyGuard 10 (Pyodide + LLM API + Offline Demo)
@@ -28,7 +38,7 @@ SPNC/
     └── js/
         ├── exercises.js               # 6 bài tập Python Tin học 10 Chủ đề F (kèm test thường/vùng biên & ví dụ SGK tách biệt)
         ├── pyodide-runner.js          # Chạy CPython WebAssembly, AST Diff signature, 4 trạng thái lỗi, Phản ví dụ nhỏ nhất, sys.settrace
-        ├── guardrails.js              # Hàng rào 3 lớp (AST gate, Prompt Injection Scanner, Code-Leak Filter >= 2 dòng) & Thuật ngữ SGK
+        ├── guardrails.js              # Hàng rào 3 lớp (AST gate, Prompt Injection không dấu + có dấu, Code-Leak >= 2 dòng, Canary Token) & Thuật ngữ SGK
         ├── llm-client.js              # Kết nối Google Gemini API / OpenAI-Compatible API / Chế độ Demo cục bộ
         ├── logger.js                  # Nhật ký thực nghiệm tự động (max_tier_used, socratic_answer, ast_changed, CSV UTF-8 BOM & JSON)
         └── app.js                     # Điều phối ứng dụng
@@ -57,7 +67,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\prototype\start_server.ps
 
 ---
 
-## 3. Cách sử dụng file `references/references.bib`
+## 3. Kiểm thử tự động & Đánh giá kỹ thuật tái lập (không cần API Key)
+
+```bash
+python3 -m unittest discover -s tests -v
+node --test tests/test_guardrails_and_logger.mjs
+node eval/run_eval.mjs --check
+```
+
+Xem báo cáo kết quả chi tiết tại [eval/REPORT.md](./eval/REPORT.md).
+
+---
+
+## 4. Cách sử dụng file `references/references.bib`
 
 - **Với Zotero / Mendeley / JabRef:** Chọn `File → Import` → chọn `references/references.bib`. Toàn bộ 44 tài liệu (đầy đủ DOI, lý thuyết nền tảng, 4 bài báo trong nước, 15 tạp chí Q1, hội nghị CS Ed và văn bản GDPT 2018) sẽ tự động vào thư viện trích dẫn của bạn.
 - **Với Word:** Cài plugin *Zotero Word Plugin*, chọn kiểu trích dẫn **APA 7th** hoặc **IEEE** theo quy định của Khoa CNTT – HCMUE để chèn trích dẫn tự động.

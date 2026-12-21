@@ -1,0 +1,143 @@
+import json
+import pathlib
+import re
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+RUNNER_JS = ROOT / "prototype" / "js" / "pyodide-runner.js"
+
+
+def load_harness():
+    src = RUNNER_JS.read_text(encoding="utf-8")
+    m = re.search(r"const PYTHON_HARNESS_CODE = `(.*?)\n`;", src, re.S)
+    assert m, "PYTHON_HARNESS_CODE not found in pyodide-runner.js"
+    harness_code = m.group(1).replace("\\n", "\n")
+    ns = {}
+    exec(harness_code, ns)
+    return ns
+
+
+HARNESS = load_harness()
+EVAL_FN = HARNESS["evaluate_student_code"]
+AST_SIG_FN = HARNESS["_compute_ast_signature"]
+
+
+class TestPyodideHarness(unittest.TestCase):
+    def setUp(self):
+        self.tcs_ex03 = json.dumps([
+            {"name": "Test thường: n=5", "type": "normal", "args": [5], "expected": 6},
+            {"name": "Test biên: n=6", "type": "boundary", "args": [6], "expected": 12},
+            {"name": "Test biên: n=2", "type": "boundary", "args": [2], "expected": 2},
+            {"name": "Test biên: n=1", "type": "boundary", "args": [1], "expected": 0},
+            {"name": "Test biên: n=-4", "type": "boundary", "args": [-4], "expected": 0},
+        ])
+
+    def test_ast_signature_ignores_whitespace_and_comments(self):
+        c1 = "def f(x):\n    return x + 1\n"
+        c2 = "# comment line\n\ndef f(x):\n    return x + 1   # inline comment\n\n"
+        c3 = "def f(x):\n    return x + 2\n"
+        self.assertEqual(AST_SIG_FN(c1), AST_SIG_FN(c2))
+        self.assertNotEqual(AST_SIG_FN(c1), AST_SIG_FN(c3))
+        self.assertTrue(AST_SIG_FN(c1).startswith("AST:"))
+
+    def test_ast_signature_syntax_fallback_ignores_comments(self):
+        bad1 = "def f(x)\n    return x\n"
+        bad2 = "# thêm chú thích\ndef f(x)   \n    return x  # note\n"
+        bad3 = "def f(x):\n    return x +\n"
+        self.assertEqual(AST_SIG_FN(bad1), AST_SIG_FN(bad2))
+        self.assertNotEqual(AST_SIG_FN(bad1), AST_SIG_FN(bad3))
+        self.assertTrue(AST_SIG_FN(bad1).startswith("RAW:"))
+
+    def test_syntax_error_classification(self):
+        code = "def tong_so_chan(n)\n    return 0\n"
+        res = json.loads(EVAL_FN(code, "tong_so_chan", self.tcs_ex03))
+        self.assertEqual(res["state_code"], "SYNTAX_ERR")
+        self.assertEqual(res["error_category"], "syntax")
+        self.assertEqual(res["error_type"], "SyntaxError")
+        self.assertEqual(res["error_line"], 1)
+        self.assertFalse(res["refinement_unlocked"])
+        self.assertIsNone(res["minimal_counterexample"])
+
+    def test_runtime_error_index_error(self):
+        tcs = json.dumps([
+            {"name": "t1", "type": "normal", "args": [[7.5, 8.0]], "expected": [8.0, 1]},
+            {"name": "t2", "type": "boundary", "args": [[]], "expected": [0, 0]},
+        ])
+        code = (
+            "def thong_ke_diem(ds):\n"
+            "    m = ds[0]\n"
+            "    for i in range(len(ds) + 1):\n"
+            "        if ds[i] > m: m = ds[i]\n"
+            "    return (m, 1)\n"
+        )
+        res = json.loads(EVAL_FN(code, "thong_ke_diem", tcs))
+        self.assertEqual(res["state_code"], "RUNTIME_ERR")
+        self.assertEqual(res["error_category"], "runtime")
+        self.assertEqual(res["error_type"], "IndexError")
+        self.assertFalse(res["refinement_unlocked"])
+
+    def test_runtime_error_infinite_loop_guard(self):
+        code = "def tong_so_chan(n):\n    while True:\n        x = 1\n"
+        res = json.loads(EVAL_FN(code, "tong_so_chan", self.tcs_ex03))
+        self.assertEqual(res["state_code"], "RUNTIME_ERR")
+        self.assertEqual(res["error_category"], "runtime")
+        self.assertEqual(res["error_type"], "InfiniteLoopError")
+        self.assertFalse(res["refinement_unlocked"])
+
+    def test_logic_error_and_minimal_counterexample(self):
+        code = (
+            "def tong_so_chan(n):\n"
+            "    tong = 0\n"
+            "    for i in range(1, n):\n"
+            "        if i % 2 == 0:\n"
+            "            tong += i\n"
+            "    return tong\n"
+        )
+        res = json.loads(EVAL_FN(code, "tong_so_chan", self.tcs_ex03))
+        self.assertEqual(res["state_code"], "LOGIC_ERR")
+        self.assertEqual(res["passed_count"], 3)
+        self.assertEqual(res["total_count"], 5)
+        self.assertFalse(res["refinement_unlocked"])
+        self.assertIsNotNone(res["minimal_counterexample"])
+        self.assertIn(res["minimal_counterexample"]["args"], ([2], [6]))
+        self.assertGreater(len(res["trace_steps"]), 0)
+
+    def test_refinement_ready_at_80_percent(self):
+        # Passes 4/5 = 80%, fails only n=2
+        code = (
+            "def tong_so_chan(n):\n"
+            "    if n <= 2:\n"
+            "        return 0\n"
+            "    tong = 0\n"
+            "    for i in range(2, n + 1, 2):\n"
+            "        tong += i\n"
+            "    return tong\n"
+        )
+        res = json.loads(EVAL_FN(code, "tong_so_chan", self.tcs_ex03))
+        self.assertEqual(res["passed_count"], 4)
+        self.assertEqual(res["state_code"], "REFINEMENT_READY")
+        self.assertTrue(res["refinement_unlocked"])
+        self.assertFalse(res["all_passed"])
+        self.assertEqual(res["minimal_counterexample"]["args"], [2])
+
+    def test_full_pass_and_rubric_quality(self):
+        code = (
+            "# Tính tổng số chẵn từ 1 đến n\n"
+            "# Xử lý biên khi n < 2\n"
+            "def tong_so_chan(n):\n"
+            "    if n < 2:\n"
+            "        return 0\n"
+            "    tong_chan = 0\n"
+            "    for so in range(2, n + 1, 2):\n"
+            "        tong_chan += so\n"
+            "    return tong_chan\n"
+        )
+        res = json.loads(EVAL_FN(code, "tong_so_chan", self.tcs_ex03))
+        self.assertTrue(res["all_passed"])
+        self.assertEqual(res["state_code"], "REFINEMENT_READY")
+        self.assertEqual(res["quality"]["total"], 100)
+        self.assertIsNone(res["minimal_counterexample"])
+
+
+if __name__ == "__main__":
+    unittest.main()
