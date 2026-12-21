@@ -33,7 +33,7 @@
 
 ### 1.1. Lý do chọn đề tài
 
-Trong Chương trình Giáo dục phổ thông (GDPT) 2018 môn Tin học (Bộ Giáo dục và Đào tạo, 2018), ngôn ngữ lập trình bậc cao **Python** được lựa chọn làm công cụ trọng tâm ở **Chủ đề F: Giải quyết vấn đề với sự trợ giúp của máy tính** đối với học sinh lớp 10. Yêu cầu cần đạt của chủ đề không chỉ dừng ở việc viết được đoạn mã theo mẫu, mà đòi hỏi học sinh phải **nhận diện được 3 loại lỗi cơ bản** (lỗi cú pháp, lỗi ngoại lệ/thực thi, lỗi ngữ nghĩa/logic), **vận dụng được các phương pháp kiểm thử và gỡ lỗi** (đọc traceback, kiểm thử bộ dữ liệu thường/vùng biên/ngẫu nhiên, in giá trị trung gian, theo dõi biến từng bước) để sửa lỗi và hoàn thiện chương trình (tương ứng Bài 30 SGK *Kết nối tri thức với cuộc sống* và Bài 16 SGK *Cánh diều*).
+Trong Chương trình Giáo dục phổ thông (GDPT) 2018 môn Tin học (Bộ Giáo dục và Đào tạo, 2018), **Chủ đề F: Giải quyết vấn đề với sự trợ giúp của máy tính** ở lớp 10 quy định học sinh học *một ngôn ngữ lập trình bậc cao* theo nguyên tắc mở; triển khai quy định này, cả ba bộ sách giáo khoa Tin học 10 hiện hành (*Kết nối tri thức với cuộc sống*, *Cánh diều*, *Chân trời sáng tạo*) đều lựa chọn **Python** làm ngôn ngữ lập trình trọng tâm. Yêu cầu cần đạt của chủ đề hướng tới phát triển trụ cột năng lực **NLc** (*Giải quyết vấn đề với sự hỗ trợ của công nghệ thông tin và truyền thông*), đồng thời gắn kết với **NLd** (*Ứng dụng công nghệ thông tin và truyền thông trong học và tự học*) và **NLb** (*Ứng xử phù hợp trong môi trường số*): không chỉ dừng ở viết mã theo mẫu, học sinh phải **đọc hiểu chương trình**, **kiểm thử và gỡ lỗi chương trình** (nhận diện lỗi cú pháp, lỗi thực thi/ngoại lệ, lỗi thuật toán/logic; vận dụng đọc traceback, kiểm thử bộ dữ liệu thường/vùng biên/ngẫu nhiên, in giá trị trung gian, theo dõi biến từng bước) để sửa lỗi và hoàn thiện chương trình (tương ứng Bài 30 SGK *Kết nối tri thức với cuộc sống* và Bài 16 SGK *Cánh diều*).
 
 Tuy nhiên, thực tiễn dạy học Tin học lớp 10 cho thấy học sinh mới bắt đầu học lập trình (*novice programmers*) gặp nhiều rào cản lớn:
 1. **Thông báo lỗi (traceback) của Python viết bằng tiếng Anh kỹ thuật khô khan**, khiến học sinh lúng túng khi xác định nguyên nhân gốc rễ, đặc biệt với lỗi logic và lỗi vùng biên.
@@ -124,19 +124,23 @@ Nếu thiết kế và đưa vào sử dụng hệ thống trợ lý AI tạo si
 
 ### CHƯƠNG 1. TỔNG QUAN NGHIÊN CỨU VÀ CƠ SỞ LÝ LUẬN
 - **1.1. Tổng quan các nghiên cứu trong và ngoài nước về ứng dụng AI tạo sinh trong dạy học lập trình**
-  - 1.1.1. Các nghiên cứu trên thế giới: từ môi trường phân tích tĩnh tiền-GenAI (*Thonny IDE Assistant* – Annamaa, 2015) đến các hệ thống gia sư AI có rào chắn (*CS50.ai*, *CodeHelp*, *Khanmigo*, *CodeAid*, *PyTutor*, *PythonPal*) và các nghiên cứu thực nghiệm K-12/THPT mới nhất (Fang et al., 2025; Chen et al., 2025; Yang et al., 2025; Kazemitabaar et al., 2023; Lee et al., 2025; Lohr et al., 2025).
-  - 1.1.2. Nghiên cứu và định hướng trong nước về dạy học Python lớp 10 (CT GDPT 2018, Công văn 5512) và ứng dụng AI tạo sinh ở trường phổ thông.
-  - 1.1.3. Tổng hợp đối sánh các hệ thống tiêu biểu với **PyGuard 10** (Bảng 1.1) và xác định 3 khoảng trống nghiên cứu gắn với RQ1–RQ3.
+  - 1.1.1. Các nghiên cứu trên thế giới: từ môi trường phân tích tĩnh tiền-GenAI (*Thonny IDE Assistant* – Annamaa, 2015) đến các hệ thống gia sư AI có rào chắn (*CS50.ai*, *CodeHelp*, *Khanmigo*, *CodeAid*, *PyTutor*, *PythonPal*, *PyFiXV*) và các nghiên cứu thực nghiệm K-12/THPT mới nhất (Fang et al., 2025; Chen et al., 2025; Yang et al., 2025; Kazemitabaar et al., 2023; Lee et al., 2025; Lohr et al., 2025; Chen & Wei, 2025).
+  - 1.1.2. Nghiên cứu và định hướng trong nước về dạy học Python lớp 10 và ứng dụng AI tạo sinh ở trường phổ thông (Bộ GD&ĐT, 2018, 2020; Đỗ Nhất Linh et al., 2023; Huỳnh Khanh et al., 2024; Trương Thị Đào & Kiều Phương Thùy, 2025 – *Tinbot 10*; Trịnh Thị Phương Thảo & Đặng Tuấn Thành, 2026).
+  - 1.1.3. Tổng hợp đối sánh các hệ thống tiêu biểu (gồm *Thonny*, *CS50.ai*, *CodeHelp*, *CodeAid*, *Khanmigo*) với **PyGuard 10** (Bảng 1.1) và xác định 3 khoảng trống nghiên cứu gắn với RQ1–RQ3.
 - **1.2. Cơ sở lý thuyết tâm lý – giáo dục của việc hỗ trợ học sinh sửa lỗi và hoàn thiện chương trình**
-  - 1.2.1. Lý thuyết Vùng phát triển gần (ZPD) và Giàn giáo nhận thức (*Scaffolding*: thích ứng tuần tự, rút dần giàn giáo, chuyển giao trách nhiệm – Vygotsky, 1978; Wood et al., 1976; van de Pol et al., 2010).
+  - 1.2.1. Lý thuyết Vùng phát triển gần (ZPD) và Giàn giáo nhận thức (*Scaffolding*: thích ứng tuần tự, rút dần giàn giáo, chuyển giao trách nhiệm – Vygotsky, 1978; Wood et al., 1976; van de Pol et al., 2010; Liao et al., 2024).
   - 1.2.2. Lý thuyết Tải nhận thức (*Cognitive Load Theory* – Sweller, 1988, 2011): giảm tải ngoại lai ở Tầng 1 và kích hoạt tải kiến tạo ở Tầng 2–4.
-  - 1.2.3. Phương pháp Vấn đáp Socratic (Paul & Elder, 2007), Học tập phản tư (*Reflective Debugging* – Fang et al., 2025; Lee et al., 2025) và bảo vệ Tính tự chủ (*Student Agency* / phòng chống *Cognitive Offloading* – Darvishi et al., 2024).
+  - 1.2.3. Phương pháp Vấn đáp Socratic (Paul & Elder, 2007; Zhang et al., 2025), Học tập phản tư (*Reflective Debugging* – Fang et al., 2025; Lee et al., 2025), Niềm tin năng lực bản thân (*Self-Efficacy* – Bandura, 1997; Yılmaz & Yılmaz, 2023), Hành vi tìm trợ giúp thích ứng (*Adaptive vs. Executive Help-Seeking* – Aleven et al., 2003) và Tính tự chủ (*Student Agency* – Darvishi et al., 2024).
   - 1.2.4. Ánh xạ tổng thể các trụ cột lý thuyết vào Mô hình Giàn giáo Sư phạm 4 Tầng của PyGuard 10 (Bảng 1.2).
 - **1.3. Cơ sở lý luận về dạy học lập trình Python lớp 10 theo CT GDPT 2018 và hệ phân loại lỗi**
-  - 1.3.1. Đặc điểm Chủ đề F – Tin học 10, yêu cầu cần đạt của năng lực thành phần **NLc** và **Bảng 1.3 Quy chuẩn đồng bộ thuật ngữ SGK Tin học 10**.
+  - 1.3.1. Đặc điểm Chủ đề F – Tin học 10, yêu cầu cần đạt của trục năng lực **NLc – NLd – NLb** (Thông tư 32/2018) và **Bảng 1.3 Quy chuẩn đồng bộ thuật ngữ SGK Tin học 10**.
   - 1.3.2. Đặc điểm tâm lý nhận thức của học sinh lớp 10 khi mới học lập trình dạng văn bản (Pea, 1986; Sorva, 2013; Qian & Lehman, 2017).
-  - 1.3.3. **Hệ phân loại 4 nhóm trạng thái chương trình** (`SYNTAX_ERR`, `RUNTIME_ERR`, `LOGIC_ERR`, `REFINEMENT_READY` – Bảng 1.4) và 4 tiêu chí hoàn thiện chương trình Python lớp 10.
-- **1.4. Tiểu kết Chương 1**
+  - 1.3.3. Thao tác hóa hai khái niệm **"Sửa lỗi"** (4 pha gỡ lỗi & 4 kỹ thuật SGK) và **"Hoàn thiện chương trình Python lớp 10"** (4 tiêu chí, lập luận cơ sở ngưỡng ≥ 80% kiểm thử, phân định ranh giới với Tin học 11 CS) gắn với **Hệ phân loại 4 nhóm trạng thái chương trình** (`SYNTAX_ERR`, `RUNTIME_ERR`, `LOGIC_ERR`, `REFINEMENT_READY` – Bảng 1.4).
+- **1.4. Cơ sở lý luận về AI tạo sinh (LLM), cơ chế kiểm soát sư phạm và Khung lý thuyết nghiên cứu**
+  - 1.4.1. Bản chất sinh văn bản xác suất của LLM, nguy cơ ảo giác kỹ thuật (*hallucination*) và cơ sở của **kiến trúc lai (Hybrid Static-Dynamic Analysis + LLM)** (Phung et al., 2023; Leinonen et al., 2023).
+  - 1.4.2. Kỹ thuật điều khiển đầu ra có cấu trúc (*Structured Prompting / JSON Output*) và cơ chế **Hàng rào kỹ thuật 3 lớp**.
+  - 1.4.3. Tổng hợp **Khung lý thuyết nghiên cứu (Conceptual Framework)** kết nối trụ cột lý thuyết → biến độc lập (PyGuard 10) → biến phụ thuộc (RQ1–RQ3).
+- **1.5. Tiểu kết Chương 1**
 
 ### CHƯƠNG 2. KHẢO SÁT THỰC TRẠNG VÀ PHÂN TÍCH YÊU CẦU HỆ THỐNG
 - **2.1. Khảo sát thực trạng dạy – học thực hành Python lớp 10 và việc sử dụng AI thương mại**
@@ -224,7 +228,7 @@ Nếu thiết kế và đưa vào sử dụng hệ thống trợ lý AI tạo si
 
 ## PHẦN 5. TÀI LIỆU THAM KHẢO CHỌN LỌC
 
-*(Danh mục đầy đủ **38 tài liệu** định dạng BibTeX — gồm 2 văn bản pháp quy GDPT 2018 & CV 5512, 11 công trình lý thuyết tâm lý – giáo dục nền tảng, 15 bài báo tạp chí quốc tế Q1 và 10 công trình hội nghị/tài liệu CS Ed — đã được hợp nhất tại `references/references.bib` để nhập trực tiếp vào Zotero/Mendeley/LaTeX).*
+*(Danh mục đầy đủ **44 tài liệu** định dạng BibTeX — gồm 2 văn bản pháp quy GDPT 2018 & CV 5512, 4 bài báo khoa học trong nước (2023–2026), 13 công trình lý thuyết tâm lý – giáo dục nền tảng, 15 bài báo tạp chí quốc tế Q1 và 10 công trình hội nghị/tài liệu CS Ed — đã được hợp nhất tại `references/references.bib` để nhập trực tiếp vào Zotero/Mendeley/LaTeX).*
 
 1. Bộ Giáo dục và Đào tạo. (2018). *Chương trình Giáo dục phổ thông môn Tin học* (Ban hành kèm theo Thông tư số 32/2018/TT-BGDĐT).
 2. Chen, S.-J., Shan, X., Liu, Z.-M., & Chen, C.-Q. (2025). Employing large language models to enhance K-12 students' programming debugging skills, computational thinking, and self-efficacy. *Educational Technology & Society*, 28(2). https://doi.org/10.30191/ETS.202504_28(2).TP01

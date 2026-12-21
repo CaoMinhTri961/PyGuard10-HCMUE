@@ -10,12 +10,15 @@
 ```text
 SPNC/
 ├── README.md                          # Tài liệu hướng dẫn tổng quan này
-├── chuong_1_co_so_ly_luan.docx        # Bản thảo Chương 1 (Tổng quan & Cơ sở lý luận – đã đồng bộ với PyGuard 10 & bố cục 4 Chương)
+├── bao_cao/                           # Thư mục riêng chứa báo cáo toàn quyển (.docx, tách khỏi phần web)
+│   ├── khung_bao_cao_chuan_HCMUE.docx # Báo cáo toàn quyển chuẩn HCMUE (24.300+ từ: Thủ tục, Mở đầu, Chương 1, Chương 2, Mục 4.1, Phụ lục, 44 TLTK APA 7th)
+│   └── tham_khao/                     # Tài liệu báo cáo mẫu tham khảo cục bộ (không đẩy lên GitHub)
 ├── docs/
 │   ├── De_Cuong_Chi_Tiet_HCMUE.md     # Đề cương chi tiết chuẩn Khoa CNTT - HCMUE (4 Chương, Rubric, Tiến độ 16 tuần)
-│   └── Kien_Truc_He_Thong.md          # Tài liệu thiết kế kiến trúc PyGuard 10 (Mermaid, 4 tầng + AST Diff, Hàng rào 3 lớp, Log Schema)
+│   ├── Kien_Truc_He_Thong.md          # Tài liệu thiết kế kiến trúc PyGuard 10 (Mermaid, 4 tầng + AST Diff, Hàng rào 3 lớp, Log Schema)
+│   └── Ban_Thao_Muc_2_1_Khao_Sat_Thuc_Trang.md # Bản thảo Mục 2.1 Khảo sát thực trạng (dùng cho Chương 2)
 ├── references/
-│   └── references.bib                 # 38 tài liệu chuẩn BibTeX (CT GDPT 2018, CV 5512, 11 lý thuyết nền tảng, 15 bài Q1, 10 hội nghị/CS Ed)
+│   └── references.bib                 # 44 tài liệu chuẩn BibTeX (2 pháp quy, 4 trong nước, 13 nền tảng, 15 Q1, 10 CS Ed)
 └── prototype/                         # Bản mẫu Web App PyGuard 10 (Pyodide + LLM API + Offline Demo)
     ├── Chay_PyGuard10.bat             # Nhấp đúp để chạy ngay trên Windows (không cần cài Python/Node)
     ├── start_server.ps1               # Máy chủ HTTP cục bộ dùng PowerShell tích hợp sẵn trên Windows
@@ -52,6 +55,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\prototype\start_server.ps
 
 ## 3. Cách sử dụng file `references/references.bib`
 
-- **Với Zotero / Mendeley / JabRef:** Chọn `File → Import` → chọn `references/references.bib`. Toàn bộ 38 tài liệu (đầy đủ DOI, lý thuyết nền tảng, 15 tạp chí Q1, hội nghị CS Ed và văn bản GDPT 2018) sẽ tự động vào thư viện trích dẫn của bạn.
+- **Với Zotero / Mendeley / JabRef:** Chọn `File → Import` → chọn `references/references.bib`. Toàn bộ 44 tài liệu (đầy đủ DOI, lý thuyết nền tảng, 4 bài báo trong nước, 15 tạp chí Q1, hội nghị CS Ed và văn bản GDPT 2018) sẽ tự động vào thư viện trích dẫn của bạn.
 - **Với Word:** Cài plugin *Zotero Word Plugin*, chọn kiểu trích dẫn **APA 7th** hoặc **IEEE** theo quy định của Khoa CNTT – HCMUE để chèn trích dẫn tự động.
 - **Với LaTeX / Overleaf:** Tải lên file `references.bib` và dùng `\bibliography{references}` hoặc `biblatex`.

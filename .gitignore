@@ -1,4 +1,5 @@
-# Word documents & Office lock files
+# Word thesis reports (bao_cao/) & Office lock files
+bao_cao/
 *.docx
 ~$*
 
