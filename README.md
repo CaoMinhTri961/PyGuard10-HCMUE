@@ -11,6 +11,7 @@
 ```text
 SPNC/
 ├── README.md                          # Tài liệu hướng dẫn tổng quan này
+├── DESIGN.md                          # Hệ thống thiết kế giao diện "Phiếu thực hành Tin học 10" (typography, bảng màu, không emoji)
 ├── index.html & .nojekyll             # Điểm vào tự động chuyển hướng cho GitHub Pages Live Demo
 ├── .github/workflows/ci.yml           # GitHub Actions CI: tự chạy syntax check, unit tests & benchmark 70 ca mỗi lần push
 ├── bao_cao/                           # Thư mục riêng chứa báo cáo toàn quyển (.docx, tách khỏi phần web)
@@ -33,15 +34,17 @@ SPNC/
 └── prototype/                         # Bản mẫu Web App PyGuard 10 (Pyodide + LLM API + Offline Demo)
     ├── Chay_PyGuard10.bat             # Nhấp đúp để chạy ngay trên Windows (không cần cài Python/Node)
     ├── start_server.ps1               # Máy chủ HTTP cục bộ dùng PowerShell tích hợp sẵn trên Windows
-    ├── index.html                     # Giao diện 3 vùng: Đề bài/Test | Code Editor/Trace/Rubric | Trợ lý AI 4 tầng/Socratic/Phản tư
-    ├── styles.css                     # Giao diện sáng phong cách EdTech học thuật
+    ├── index.html                     # Giao diện 3 tab: Thực hành & Gỡ lỗi | Đánh giá kỹ thuật | Kiến trúc & Rào chắn
+    ├── styles.css                     # Giao diện sáng "Phiếu thực hành Tin học 10" (đường kẻ 1px, con dấu viền, 0 đổ bóng)
+    ├── icons.svg & favicon.svg        # Bộ 22 biểu tượng SVG nét 1.9px (thay toàn bộ emoji) & biểu trưng PyGuard 10
+    ├── fonts/                         # Phông chữ self-hosted Be Vietnam Pro & Inter Figures (SIL OFL 1.1)
     └── js/
         ├── exercises.js               # 6 bài tập Python Tin học 10 Chủ đề F (kèm test thường/vùng biên & ví dụ SGK tách biệt)
         ├── pyodide-runner.js          # Chạy CPython WebAssembly, AST Diff signature, 4 trạng thái lỗi, Phản ví dụ nhỏ nhất, sys.settrace
         ├── guardrails.js              # Hàng rào 3 lớp (AST gate, Prompt Injection không dấu + có dấu, Code-Leak >= 2 dòng, Canary Token) & Thuật ngữ SGK
         ├── llm-client.js              # Kết nối Google Gemini API / OpenAI-Compatible API / Chế độ Demo cục bộ
         ├── logger.js                  # Nhật ký thực nghiệm tự động (max_tier_used, socratic_answer, ast_changed, CSV UTF-8 BOM & JSON)
-        └── app.js                     # Điều phối ứng dụng
+        └── app.js                     # Điều phối ứng dụng, chuyển 3 tab chính và nạp động báo cáo kiểm chuẩn 70 ca
 ```
 
 ---

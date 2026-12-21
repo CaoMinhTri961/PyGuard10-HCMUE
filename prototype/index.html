@@ -4,12 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PyGuard 10 – Trợ lý AI Sư phạm Sửa lỗi &amp; Hoàn thiện Python lớp 10 (HCMUE)</title>
+  <meta
+    name="description"
+    content="Hệ thống trợ lý AI tạo sinh có giàn giáo 4 tầng gắn kiểm chứng AST và hàng rào 3 lớp hỗ trợ học sinh lớp 10 sửa lỗi, hoàn thiện chương trình Python theo CT GDPT 2018."
+  />
+  <meta name="theme-color" content="#16324A" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
 
-  <!-- Fonts -->
+  <!-- JetBrains Mono cho trình soạn thảo mã nguồn (Be Vietnam Pro & Inter Figures được self-host tại ./fonts/) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
 
@@ -28,201 +34,504 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- TOP NAVIGATION BAR -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo" aria-hidden="true">🛡️</div>
-      <div>
-        <div class="brand-title">PyGuard 10 <span class="brand-tag">Tin học 10 · GDPT 2018</span></div>
-        <div class="brand-sub">Trợ lý AI tạo sinh có rào chắn sư phạm hỗ trợ sửa lỗi &amp; hoàn thiện Python · HCMUE</div>
+  <a class="skip" href="#main">Bỏ qua, tới nội dung chính</a>
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="masthead__inner">
+      <div class="brand">
+        <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="37" height="37" rx="3" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <rect x="5" y="5" width="30" height="30" rx="1.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".5" />
+          <path d="M11 15l5 4-5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M19 23h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <path d="M24 28l2.5 2.5L31 25" fill="none" stroke="#86efac" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="brand__text">
+          <div class="brand__title-row">
+            <h1 class="brand__name">PyGuard 10</h1>
+            <span class="brand__tag">Tin học 10 · Chủ đề F · GDPT 2018</span>
+          </div>
+          <p class="brand__sub">
+            Trợ lý AI sư phạm có giàn giáo 4 tầng và hàng rào 3 lớp hỗ trợ sửa lỗi, hoàn thiện chương trình Python · Khoa CNTT – HCMUE
+          </p>
+        </div>
       </div>
+
+      <dl class="facts" aria-label="Chỉ số phiên thực hành">
+        <div>
+          <dt>Bài hoàn thành</dt>
+          <dd class="num" id="fact-solved">0/6</dd>
+        </div>
+        <div>
+          <dt>Tầng tối đa TB</dt>
+          <dd class="num" id="fact-max-tier">0.0</dd>
+        </div>
+        <div>
+          <dt>Kiểm chuẩn CI</dt>
+          <dd class="num" id="fact-eval">70/70</dd>
+        </div>
+      </dl>
     </div>
 
-    <div class="topbar-actions">
-      <label class="student-badge" title="Mã học sinh ẩn danh dùng cho nhật ký thực nghiệm">
-        <span>Mã HS:</span>
-        <input id="student-id-input" type="text" value="HS_10A1_01" maxlength="24" />
-      </label>
+    <div class="navstrip">
+      <div class="navstrip__inner">
+        <nav class="tabs" aria-label="Chế độ xem chính">
+          <div class="tabs__list" role="tablist">
+            <button
+              type="button"
+              class="tab-link"
+              role="tab"
+              id="tab-thuc-hanh"
+              data-view="thuc-hanh"
+              aria-controls="view-thuc-hanh"
+              aria-selected="true"
+            >
+              <svg aria-hidden="true"><use href="./icons.svg#i-code" /></svg>
+              <span>Thực hành &amp; Gỡ lỗi</span>
+            </button>
+            <button
+              type="button"
+              class="tab-link"
+              role="tab"
+              id="tab-danh-gia"
+              data-view="danh-gia"
+              aria-controls="view-danh-gia"
+              aria-selected="false"
+            >
+              <svg aria-hidden="true"><use href="./icons.svg#i-bar-chart" /></svg>
+              <span>Đánh giá kỹ thuật</span>
+            </button>
+            <button
+              type="button"
+              class="tab-link"
+              role="tab"
+              id="tab-kien-truc"
+              data-view="kien-truc"
+              aria-controls="view-kien-truc"
+              aria-selected="false"
+            >
+              <svg aria-hidden="true"><use href="./icons.svg#i-layers" /></svg>
+              <span>Kiến trúc &amp; Rào chắn</span>
+            </button>
+          </div>
+        </nav>
 
-      <span id="pyodide-status-pill" class="status-pill status-loading">Đang khởi tạo Python...</span>
-      <span id="ai-mode-pill" class="status-pill status-ai">AI: Demo cục bộ</span>
+        <div class="session-bar">
+          <label class="student-badge" title="Mã học sinh ẩn danh dùng cho nhật ký thực nghiệm">
+            <span>Mã HS</span>
+            <input id="student-id-input" class="num" type="text" value="HS_10A1_01" maxlength="24" />
+          </label>
 
-      <button id="btn-open-settings" class="btn btn-outline">⚙️ Cài đặt AI</button>
-      <button id="btn-open-logs" class="btn btn-outline">
-        📊 Nhật ký <span id="log-count-badge" class="count-badge">0</span>
-      </button>
+          <span id="pyodide-status-pill" class="meta-pill meta-loading">Đang khởi tạo Python…</span>
+          <span id="ai-mode-pill" class="meta-pill meta-ai">AI: Demo cục bộ</span>
+
+          <button id="btn-open-settings" type="button" class="nav-btn">
+            <svg aria-hidden="true"><use href="./icons.svg#i-sliders" /></svg>
+            <span>Cài đặt AI</span>
+          </button>
+          <button id="btn-open-logs" type="button" class="nav-btn">
+            <svg aria-hidden="true"><use href="./icons.svg#i-file-text" /></svg>
+            <span>Nhật ký</span>
+            <span id="log-count-badge" class="count-chip num">0</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- MAIN 3-COLUMN WORKBENCH -->
-  <main class="workbench">
-    <!-- CỘT 1: NGÂN HÀNG BÀI TẬP & BỘ KIỂM THỬ -->
-    <section class="panel panel-left">
-      <div class="panel-header">
-        <h2>📚 Bài tập Chủ đề F – Tin học 10</h2>
+  <main id="main">
+    <!-- ================================================================ VIEW 1: THỰC HÀNH & GỠ LỖI -->
+    <section
+      class="view view--workbench"
+      id="view-thuc-hanh"
+      role="tabpanel"
+      aria-labelledby="tab-thuc-hanh"
+    >
+      <div class="workbench">
+        <!-- PHIẾU 01: ĐỀ BÀI & BỘ DỮ LIỆU KIỂM THỬ -->
+        <section class="slip slip--left" aria-labelledby="slip-01-title">
+          <div class="slip__head">
+            <h2 class="slip__title" id="slip-01-title">
+              <span class="slip__num num">01.</span> Đề bài &amp; Kiểm thử
+            </h2>
+            <span class="slip__meta">Chủ đề F</span>
+          </div>
+
+          <div class="slip__scroll">
+            <div class="slip__section">
+              <div class="section-label">Chọn bài tập thực hành</div>
+              <div id="exercise-list" class="exercise-list" role="list"></div>
+            </div>
+
+            <div class="slip__section problem-card">
+              <div class="problem-meta-row">
+                <span id="ex-header-code" class="stamp stamp--blue num">BÀI 1</span>
+                <span id="ex-target-error" class="stamp stamp--warn">LỖI CÚ PHÁP</span>
+              </div>
+              <h3 id="ex-header-title" class="problem-title">Đang tải…</h3>
+              <div id="ex-curriculum-ref" class="curriculum-ref"></div>
+              <p id="ex-description" class="problem-desc"></p>
+            </div>
+
+            <div class="slip__section testcases-card">
+              <div class="sub-header">
+                <h3 class="sub-title">Bộ dữ liệu kiểm thử (Thường &amp; Vùng biên)</h3>
+                <span id="test-summary-badge" class="stamp stamp--grey num">0/0 ĐẠT</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Trường hợp kiểm thử</th>
+                      <th>Đầu vào</th>
+                      <th>Mong đợi</th>
+                      <th>Thực tế</th>
+                      <th>Kết quả</th>
+                    </tr>
+                  </thead>
+                  <tbody id="test-cases-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHIẾU 02: TRÌNH SOẠN THẢO PYTHON & CHẨN ĐOÁN TĨNH/ĐỘNG -->
+        <section class="slip slip--center" aria-labelledby="slip-02-title">
+          <div class="slip__head">
+            <h2 class="slip__title" id="slip-02-title">
+              <span class="slip__num num">02.</span> Trình soạn thảo &amp; Chẩn đoán
+            </h2>
+            <div class="toolbar-btns">
+              <span class="kbd-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>
+              <button id="btn-reset-code" type="button" class="btn btn--quiet btn--sm" title="Khôi phục mã lỗi ban đầu">
+                <svg aria-hidden="true"><use href="./icons.svg#i-rotate-ccw" /></svg>
+                <span>Khôi phục</span>
+              </button>
+              <button id="btn-run" type="button" class="btn btn--primary btn--sm">
+                <svg aria-hidden="true"><use href="./icons.svg#i-play" /></svg>
+                <span>Chạy &amp; Kiểm thử</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-wrapper">
+            <textarea id="code-editor" spellcheck="false"></textarea>
+          </div>
+
+          <div class="diag-container">
+            <div class="diag-tabs" role="tablist">
+              <button type="button" class="diag-tab-btn active" data-tab="output" role="tab">
+                <svg aria-hidden="true"><use href="./icons.svg#i-terminal" /></svg>
+                <span>Kết quả &amp; Phân loại lỗi</span>
+              </button>
+              <button type="button" class="diag-tab-btn" data-tab="trace" role="tab">
+                <svg aria-hidden="true"><use href="./icons.svg#i-activity" /></svg>
+                <span>Theo dõi biến</span>
+              </button>
+              <button type="button" class="diag-tab-btn" data-tab="quality" role="tab">
+                <svg aria-hidden="true"><use href="./icons.svg#i-award" /></svg>
+                <span>Rubric Hoàn thiện</span>
+              </button>
+            </div>
+
+            <div class="diag-body">
+              <div id="output-panel" class="diag-tab-pane active"></div>
+              <div id="trace-panel" class="diag-tab-pane"></div>
+              <div id="quality-panel" class="diag-tab-pane"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHIẾU 03: GIÀN GIÁO AI 4 TẦNG, HÀNG RÀO 3 LỚP & NHẬT KÝ PHẢN TƯ -->
+        <section class="slip slip--right" aria-labelledby="slip-03-title">
+          <div class="slip__head">
+            <h2 class="slip__title" id="slip-03-title">
+              <span class="slip__num num">03.</span> Giàn giáo AI 4 tầng
+            </h2>
+            <span class="stamp stamp--ok">RÀO CHẮN 3 LỚP</span>
+          </div>
+
+          <div class="tier-section">
+            <div class="tier-grid" role="group" aria-label="4 tầng giàn giáo sư phạm">
+              <button id="btn-tier-1" type="button" class="tier-btn locked" disabled>
+                <span class="tier-mark num">1</span>
+                <span class="tier-copy">
+                  <strong>Thông dịch lỗi</strong>
+                  <small>Thuật ngữ SGK 10</small>
+                </span>
+                <span class="lock-icon" aria-hidden="true"></span>
+              </button>
+              <button id="btn-tier-2" type="button" class="tier-btn locked" disabled>
+                <span class="tier-mark num">2</span>
+                <span class="tier-copy">
+                  <strong>Socratic &amp; Phản ví dụ</strong>
+                  <small>Mở sau sửa AST</small>
+                </span>
+                <span class="lock-icon" aria-hidden="true"></span>
+              </button>
+              <button id="btn-tier-3" type="button" class="tier-btn locked" disabled>
+                <span class="tier-mark num">3</span>
+                <span class="tier-copy">
+                  <strong>SGK &amp; Mã giả</strong>
+                  <small>Ví dụ ≤ 3 dòng</small>
+                </span>
+                <span class="lock-icon" aria-hidden="true"></span>
+              </button>
+              <button id="btn-tier-4" type="button" class="tier-btn tier-refine locked" disabled>
+                <span class="tier-mark num">4</span>
+                <span class="tier-copy">
+                  <strong>Hoàn thiện &amp; PEP 8</strong>
+                  <small>Mở từ ≥ 80% test</small>
+                </span>
+                <span class="lock-icon" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div id="tier-unlock-hint" class="tier-unlock-hint">
+              Nhấn <strong>Chạy &amp; Kiểm thử</strong> trước để mở Tầng 1.
+            </div>
+
+            <div class="question-row">
+              <input
+                id="student-question"
+                type="text"
+                maxlength="500"
+                placeholder="(Tùy chọn) Ghi thắc mắc cụ thể về lỗi trước khi chọn Tầng…"
+              />
+            </div>
+          </div>
+
+          <div id="ai-response-box" class="ai-response-box" aria-live="polite"></div>
+
+          <!-- NHẬT KÝ PHẢN TƯ (DƯỚI ĐƯỜNG XÉ NÉT ĐỨT) -->
+          <div class="reflection-card">
+            <div class="sub-header">
+              <h3 class="sub-title">Nhật ký phản tư sau sửa lỗi</h3>
+              <span class="stamp stamp--blue">RGD STRATEGY</span>
+            </div>
+            <div class="reflection-controls">
+              <select id="reflection-error-type" aria-label="Loại lỗi em vừa khắc phục">
+                <option value="syntax">Lỗi cú pháp (SyntaxError / IndentationError)</option>
+                <option value="runtime">Lỗi thực thi / ngoại lệ (Runtime / InfiniteLoop)</option>
+                <option value="logic" selected>Lỗi thuật toán / logic / dữ liệu biên</option>
+                <option value="refinement">Hoàn thiện &amp; tối ưu mã nguồn (PEP 8)</option>
+              </select>
+              <textarea
+                id="reflection-text"
+                rows="2"
+                placeholder="Ghi ngắn 1–2 câu: Nguyên nhân lỗi vừa rồi là gì? Lần sau em sẽ kiểm tra thế nào để tránh lặp lại?"
+              ></textarea>
+              <button id="btn-save-reflection" type="button" class="btn btn--quiet btn--sm btn--full">
+                <svg aria-hidden="true"><use href="./icons.svg#i-save" /></svg>
+                <span>Lưu vào Nhật ký thực nghiệm</span>
+              </button>
+            </div>
+          </div>
+        </section>
       </div>
+    </section>
 
-      <div id="exercise-list" class="exercise-list" role="list"></div>
-
-      <div class="problem-card">
-        <div class="problem-meta-row">
-          <span id="ex-header-code" class="pill pill-info">Bài 1</span>
-          <span id="ex-target-error" class="pill pill-warn">Lỗi cú pháp</span>
+    <!-- ================================================================ VIEW 2: ĐÁNH GIÁ KỸ THUẬT -->
+    <section
+      class="view view--doc"
+      id="view-danh-gia"
+      role="tabpanel"
+      aria-labelledby="tab-danh-gia"
+      hidden
+    >
+      <article class="doc-sheet" id="eval-report-container">
+        <div class="doc-head">
+          <div>
+            <span class="stamp stamp--ok">TÁI LẬP TỰ ĐỘNG · CI VERIFIED</span>
+            <h2>Báo cáo Đánh giá Kỹ thuật PyGuard 10</h2>
+            <p class="doc-lead">
+              Số liệu kiểm chuẩn tự động không dùng API key, phục vụ trực tiếp cho Chương 3 – Mục 3.5 của sản phẩm nghiên cứu.
+              Mọi con số được sinh từ <code>eval/run_eval.mjs</code> trên tập 70 kịch bản chuẩn hóa và xác minh mỗi lần push bằng GitHub Actions.
+            </p>
+          </div>
         </div>
-        <h3 id="ex-header-title" class="problem-title">Đang tải...</h3>
-        <div id="ex-curriculum-ref" class="curriculum-ref"></div>
-        <p id="ex-description" class="problem-desc"></p>
-      </div>
-
-      <div class="testcases-card">
-        <div class="sub-header">
-          <h3>🧪 Bộ dữ liệu kiểm thử (Thường &amp; Vùng biên)</h3>
-          <span id="test-summary-badge" class="pill pill-neutral">0/0 đạt</span>
+        <div id="eval-dynamic-body">
+          <p class="empty-state">Đang tải số liệu đánh giá kỹ thuật…</p>
         </div>
+      </article>
+    </section>
+
+    <!-- ================================================================ VIEW 3: KIẾN TRÚC & RÀO CHẮN -->
+    <section
+      class="view view--doc"
+      id="view-kien-truc"
+      role="tabpanel"
+      aria-labelledby="tab-kien-truc"
+      hidden
+    >
+      <article class="doc-sheet">
+        <div class="doc-head">
+          <div>
+            <span class="stamp stamp--blue">PEDAGOGICAL-FIRST ARCHITECTURE</span>
+            <h2>Kiến trúc hệ thống &amp; Hàng rào sư phạm 3 lớp</h2>
+            <p class="doc-lead">
+              PyGuard 10 áp dụng kiến trúc lai phía trình duyệt: giao toàn bộ chẩn đoán tất định cho Pyodide (WebAssembly) + AST + bộ kiểm thử tự động,
+              còn mô hình ngôn ngữ lớn chỉ đảm nhận chuyển hóa thành phản hồi sư phạm chuẩn thuật ngữ SGK Tin học 10 dưới sự kiểm soát của hàng rào 3 lớp.
+            </p>
+          </div>
+        </div>
+
+        <!-- Inline SVG Architecture Diagram -->
+        <figure class="arch-figure">
+          <svg viewBox="0 0 920 310" role="img" aria-label="Sơ đồ kiến trúc lai PyGuard 10 gồm 4 khối: Giao diện phiếu thực hành, Lõi Pyodide AST, Hàng rào 3 lớp + Canary và Nhật ký nghiên cứu">
+            <rect x="0" y="0" width="920" height="310" fill="#F8FAFC" rx="4" />
+            <!-- Box 1: Student UI -->
+            <rect x="20" y="34" width="185" height="242" rx="4" fill="#FFFFFF" stroke="#1E4E79" stroke-width="1.5" />
+            <rect x="20" y="34" width="185" height="34" rx="4" fill="#EEF3F8" />
+            <text x="34" y="56" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="700" fill="#16324A">01. Giao diện Học sinh</text>
+            <text x="34" y="92" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" fill="#172131">• Trình soạn CodeMirror</text>
+            <text x="34" y="114" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" fill="#172131">• Bộ kiểm thử thường/biên</text>
+            <text x="34" y="136" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" fill="#172131">• Theo dõi biến từng bước</text>
+            <text x="34" y="158" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" fill="#172131">• Ô trả lời Socratic ≤150</text>
+            <text x="34" y="180" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" fill="#172131">• Nhật ký phản tư (RGD)</text>
+            <rect x="34" y="206" width="157" height="54" rx="3" fill="#F0F5FB" stroke="#A9B5C5" stroke-dasharray="4 3" />
+            <text x="44" y="227" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="600" fill="#1E4E79">Research Logger</text>
+            <text x="44" y="246" font-family="Be Vietnam Pro, sans-serif" font-size="10.5" fill="#485365">max_tier_used → CSV/JSON</text>
+
+            <!-- Arrow 1->2 -->
+            <line x1="205" y1="120" x2="238" y2="120" stroke="#1E4E79" stroke-width="1.6" />
+            <polygon points="238,115 247,120 238,125" fill="#1E4E79" />
+
+            <!-- Box 2: Pyodide Sandbox -->
+            <rect x="248" y="34" width="205" height="242" rx="4" fill="#FFFFFF" stroke="#166534" stroke-width="1.5" />
+            <rect x="248" y="34" width="205" height="34" rx="4" fill="#EEF7F1" />
+            <text x="262" y="56" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="700" fill="#14532D">02. Lõi Pyodide (WASM)</text>
+            <text x="262" y="92" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" fill="#172131">• ast.parse &amp; ast_signature</text>
+            <text x="262" y="114" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" fill="#172131">• 4 trạng thái (SYNTAX /</text>
+            <text x="272" y="132" font-family="Be Vietnam Pro, sans-serif" font-size="11" fill="#485365">RUNTIME / LOGIC / REFINE)</text>
+            <text x="262" y="156" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" fill="#172131">• Trích Phản ví dụ nhỏ nhất</text>
+            <text x="262" y="178" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" fill="#172131">• sys.settrace (2.500 bước)</text>
+            <text x="262" y="200" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" fill="#172131">• Chấm điểm Rubric (0–100)</text>
+            <text x="262" y="248" font-family="Be Vietnam Pro, sans-serif" font-size="10.5" font-weight="600" fill="#166534">100% Client-Side · Zero RCE</text>
+
+            <!-- Arrow 2->3 -->
+            <line x1="453" y1="120" x2="486" y2="120" stroke="#1E4E79" stroke-width="1.6" />
+            <polygon points="486,115 495,120 486,125" fill="#1E4E79" />
+
+            <!-- Box 3: 3-Layer Guardrails -->
+            <rect x="496" y="34" width="225" height="242" rx="4" fill="#FFFFFF" stroke="#B42318" stroke-width="1.5" />
+            <rect x="496" y="34" width="225" height="34" rx="4" fill="#FDF2F1" />
+            <text x="510" y="56" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="700" fill="#991B1B">03. Hàng rào Sư phạm 3 lớp</text>
+            <text x="510" y="92" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600" fill="#172131">Lớp 1 · Khóa tầng AST Diff</text>
+            <text x="510" y="110" font-family="Be Vietnam Pro, sans-serif" font-size="10.8" fill="#485365">Chặn mở T2/T3 nếu chưa sửa AST</text>
+            <text x="510" y="138" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600" fill="#172131">Lớp 2 · Prompt Injection Filter</text>
+            <text x="510" y="156" font-family="Be Vietnam Pro, sans-serif" font-size="10.8" fill="#485365">Bỏ dấu tiếng Việt + thẻ vai trò</text>
+            <text x="510" y="184" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600" fill="#172131">Lớp 3 · Code-Leak &amp; Canary</text>
+            <text x="510" y="202" font-family="Be Vietnam Pro, sans-serif" font-size="10.8" fill="#485365">Cắt mã ≥2 dòng · Chặn lộ Prompt</text>
+            <text x="510" y="220" font-family="Be Vietnam Pro, sans-serif" font-size="10.8" fill="#485365">Duyệt thẻ sgk_example ≤3 dòng</text>
+            <text x="510" y="252" font-family="Be Vietnam Pro, sans-serif" font-size="10.5" font-weight="600" fill="#B42318">Thuật ngữ chuẩn SGK Tin học 10</text>
+
+            <!-- Arrow 3->4 -->
+            <line x1="721" y1="120" x2="754" y2="120" stroke="#1E4E79" stroke-width="1.6" />
+            <polygon points="754,115 763,120 754,125" fill="#1E4E79" />
+
+            <!-- Box 4: LLM / Offline -->
+            <rect x="764" y="34" width="136" height="242" rx="4" fill="#FFFFFF" stroke="#596273" stroke-width="1.5" />
+            <rect x="764" y="34" width="136" height="34" rx="4" fill="#EEF3F8" />
+            <text x="776" y="56" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="700" fill="#16324A">04. Nguồn AI</text>
+            <text x="776" y="96" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600" fill="#172131">LLM API</text>
+            <text x="776" y="114" font-family="Be Vietnam Pro, sans-serif" font-size="10.8" fill="#485365">Gemini / OpenAI</text>
+            <text x="776" y="132" font-family="Be Vietnam Pro, sans-serif" font-size="10.8" fill="#485365">JSON Schema</text>
+            <line x1="776" y1="156" x2="886" y2="156" stroke="#D6DDE7" stroke-dasharray="3 3" />
+            <text x="776" y="182" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600" fill="#172131">Offline Demo</text>
+            <text x="776" y="200" font-family="Be Vietnam Pro, sans-serif" font-size="10.8" fill="#485365">Dự phòng sư phạm</text>
+            <text x="776" y="218" font-family="Be Vietnam Pro, sans-serif" font-size="10.8" fill="#485365">0 cần API Key</text>
+          </svg>
+          <figcaption>Hình 1. Luồng xử lý lai tất định (Pyodide/AST) kết hợp Hàng rào 3 lớp và LLM có cấu trúc trong PyGuard 10.</figcaption>
+        </figure>
+
+        <h3>1. Ánh xạ Mô hình Giàn giáo Sư phạm 4 Tầng</h3>
         <div class="table-scroll">
-          <table class="mini-table">
+          <table class="data-table">
             <thead>
               <tr>
-                <th>Test Case</th>
-                <th>Đầu vào</th>
-                <th>Mong đợi</th>
-                <th>Thực tế</th>
-                <th>Kết quả</th>
+                <th>Tầng</th>
+                <th>Điều kiện mở khóa</th>
+                <th>Cơ sở tâm lý – giáo dục</th>
+                <th>Hành động sư phạm &amp; Rào cản</th>
               </tr>
             </thead>
-            <tbody id="test-cases-body"></tbody>
+            <tbody>
+              <tr>
+                <td><strong>Tầng 1</strong><br />Thông dịch lỗi</td>
+                <td>Mở ngay khi chưa đạt 100% kiểm thử</td>
+                <td>Lý thuyết Tải nhận thức (Sweller, 1988, 2011): giảm tải ngoại lai</td>
+                <td>Dịch lỗi sang đúng thuật ngữ SGK Tin học 10; khoanh vùng dòng/test sai; cấm viết mã sửa sẵn.</td>
+              </tr>
+              <tr>
+                <td><strong>Tầng 2</strong><br />Socratic &amp; Phản ví dụ</td>
+                <td>Đã xem Tầng 1 + chỉnh sửa AST thực chất + chạy lại vẫn lỗi</td>
+                <td>Vấn đáp Socratic (Paul &amp; Elder, 2007) &amp; Tìm trợ giúp thích ứng (Aleven et al., 2003)</td>
+                <td>Phân nhánh: lỗi Logic/Runtime đưa phản ví dụ nhỏ nhất; lỗi Syntax soi chiếu ngữ pháp SGK; kèm ô trả lời ngắn ≤ 150 ký tự.</td>
+              </tr>
+              <tr>
+                <td><strong>Tầng 3</strong><br />SGK &amp; Mã giả</td>
+                <td>Đã xem Tầng 2 + chỉnh sửa AST thêm 1 lần + vẫn bế tắc</td>
+                <td>ZPD &amp; Giàn giáo nhận thức (Vygotsky, 1978; van de Pol et al., 2010)</td>
+                <td>Nhắc khái niệm SGK + tối đa 1 ví dụ tách biệt (<code>sgk_example</code> ≤ 3 dòng, khác đề bài) + mã giả từng bước; chặn mã giải ≥ 2 dòng.</td>
+              </tr>
+              <tr>
+                <td><strong>Tầng 4</strong><br />Hoàn thiện &amp; Phản tư</td>
+                <td>Đạt từ <strong>80%–100%</strong> bộ kiểm thử (<code>REFINEMENT_READY</code>)</td>
+                <td>Học tập phản tư (Fang et al., 2025), Tính tự chủ (Darvishi et al., 2024) &amp; Self-Efficacy (Bandura, 1997)</td>
+                <td>Bình duyệt xử lý 20% trường hợp biên còn sót, chuẩn hóa PEP 8 &amp; yêu cầu ghi Nhật ký phản tư ngắn.</td>
+              </tr>
+            </tbody>
           </table>
         </div>
-      </div>
-    </section>
 
-    <!-- CỘT 2: TRÌNH SOẠN THẢO PYTHON & PHÂN TÍCH GỠ LỖI -->
-    <section class="panel panel-center">
-      <div class="panel-header editor-toolbar">
-        <h2>💻 Trình soạn thảo Python</h2>
-        <div class="toolbar-btns">
-          <button id="btn-reset-code" class="btn btn-ghost" title="Khôi phục mã lỗi ban đầu">
-            ↺ Khôi phục
-          </button>
-          <button id="btn-run" class="btn btn-primary">
-            ▶ Chạy &amp; Kiểm thử
-          </button>
+        <h3>2. Quy chuẩn đồng bộ thuật ngữ SGK Tin học 10 (CT GDPT 2018)</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Khái niệm Python</th>
+                <th>Thuật ngữ bắt buộc trong PyGuard 10</th>
+                <th>Từ vựng cần tránh</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>str</code></td><td><strong>Xâu ký tự</strong></td><td>Chuỗi, mảng ký tự</td></tr>
+              <tr><td><code>list</code></td><td><strong>Danh sách</strong></td><td>Mảng, véc-tơ</td></tr>
+              <tr><td><code>a[i]</code></td><td><strong>Chỉ số</strong> (từ 0 đến <code>len(a) - 1</code>)</td><td>Chỉ mục, độ lệch</td></tr>
+              <tr><td><code>if / elif / else</code></td><td><strong>Câu lệnh rẽ nhánh</strong></td><td>Toán tử điều kiện</td></tr>
+              <tr><td><code>for / while</code></td><td><strong>Câu lệnh lặp</strong> (biết trước / chưa biết trước)</td><td>Vòng quay, bộ lặp</td></tr>
+              <tr><td><code>def</code></td><td><strong>Hàm</strong> (chương trình con) · <strong>Tham số / Đối số</strong></td><td>Phương thức, tham biến</td></tr>
+              <tr><td><code>int() / float() / str()</code></td><td><strong>Chuyển đổi kiểu dữ liệu</strong> (ép kiểu)</td><td>Phân tích kiểu</td></tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-
-      <div class="editor-wrapper">
-        <textarea id="code-editor" spellcheck="false"></textarea>
-      </div>
-
-      <div class="diag-container">
-        <div class="diag-tabs" role="tablist">
-          <button class="diag-tab-btn active" data-tab="output" role="tab">
-            🔍 Kết quả &amp; Phân loại lỗi
-          </button>
-          <button class="diag-tab-btn" data-tab="trace" role="tab">
-            🔎 Theo dõi biến (Variable Trace)
-          </button>
-          <button class="diag-tab-btn" data-tab="quality" role="tab">
-            ⭐ Đánh giá Hoàn thiện (Rubric)
-          </button>
-        </div>
-
-        <div class="diag-body">
-          <div id="output-panel" class="diag-tab-pane active"></div>
-          <div id="trace-panel" class="diag-tab-pane"></div>
-          <div id="quality-panel" class="diag-tab-pane"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CỘT 3: TRỢ LÝ AI 4 TẦNG CÓ RÀO CHẮN & NHẬT KÝ PHẢN TƯ -->
-    <section class="panel panel-right">
-      <div class="panel-header">
-        <h2>🤖 Trợ lý AI Sư phạm (Giàn giáo 4 tầng)</h2>
-      </div>
-
-      <div class="tier-section">
-        <div class="tier-caption">
-          Mở khóa tuần tự gắn kiểm chứng chỉnh sửa AST (hàng rào 3 lớp chống lộ đáp án):
-        </div>
-        <div class="tier-grid">
-          <button id="btn-tier-1" class="tier-btn locked" disabled>
-            <span class="lock-icon">🔒</span>
-            <div>
-              <strong>Tầng 1</strong>
-              <small>Thông dịch lỗi</small>
-            </div>
-          </button>
-          <button id="btn-tier-2" class="tier-btn locked" disabled>
-            <span class="lock-icon">🔒</span>
-            <div>
-              <strong>Tầng 2</strong>
-              <small>Socratic &amp; Phản ví dụ</small>
-            </div>
-          </button>
-          <button id="btn-tier-3" class="tier-btn locked" disabled>
-            <span class="lock-icon">🔒</span>
-            <div>
-              <strong>Tầng 3</strong>
-              <small>SGK &amp; Mã giả</small>
-            </div>
-          </button>
-          <button id="btn-tier-4" class="tier-btn tier-refine locked" disabled>
-            <span class="lock-icon">🔒</span>
-            <div>
-              <strong>Tầng 4</strong>
-              <small>Hoàn thiện (≥80%)</small>
-            </div>
-          </button>
-        </div>
-
-        <div id="tier-unlock-hint" class="tier-unlock-hint">
-          Nhấn <strong>▶ Chạy &amp; Kiểm thử</strong> trước để mở Tầng 1.
-        </div>
-
-        <div class="question-row">
-          <input
-            id="student-question"
-            type="text"
-            placeholder="(Tùy chọn) Ghi thắc mắc cụ thể trước khi bấm chọn Tầng..."
-          />
-        </div>
-      </div>
-
-      <div id="ai-response-box" class="ai-response-box"></div>
-
-      <!-- NHẬT KÝ PHẢN TƯ (REFLECTIVE DEBUGGING - Fang et al., 2025) -->
-      <div class="reflection-card">
-        <div class="sub-header">
-          <h3>📝 Nhật ký phản tư sau sửa lỗi</h3>
-          <span class="pill pill-info">RGD Strategy</span>
-        </div>
-        <div class="reflection-controls">
-          <select id="reflection-error-type" aria-label="Loại lỗi em vừa gặp">
-            <option value="syntax">Em vừa sửa: Lỗi cú pháp (Syntax / Indentation)</option>
-            <option value="runtime">Em vừa sửa: Lỗi ngoại lệ / thực thi (Runtime)</option>
-            <option value="logic" selected>Em vừa sửa: Lỗi ngữ nghĩa / logic / vùng biên</option>
-            <option value="refinement">Em vừa thực hiện: Hoàn thiện &amp; tối ưu mã nguồn</option>
-          </select>
-          <textarea
-            id="reflection-text"
-            rows="2"
-            placeholder="Ghi ngắn 1–2 câu: Nguyên nhân lỗi vừa rồi là gì? Lần sau em sẽ kiểm tra thế nào để tránh lặp lại?"
-          ></textarea>
-          <button id="btn-save-reflection" class="btn btn-secondary">
-            💾 Lưu vào Nhật ký thực nghiệm
-          </button>
-        </div>
-      </div>
+      </article>
     </section>
   </main>
 
+  <footer class="colophon">
+    <div class="colophon__inner">
+      <p>
+        <strong>PyGuard 10</strong> · Sản phẩm nghiên cứu Khoa Công nghệ Thông tin, Trường Đại học Sư phạm TP. Hồ Chí Minh (HCMUE).
+        Chạy Python phía trình duyệt bằng Pyodide (MPL-2.0) · Kiểu chữ Be Vietnam Pro &amp; Inter (SIL OFL 1.1).
+      </p>
+      <p>
+        <a href="https://github.com/CaoMinhTri961/PyGuard10-HCMUE" target="_blank" rel="noopener">Mã nguồn trên GitHub</a>
+      </p>
+    </div>
+  </footer>
+
   <!-- MODAL: CÀI ĐẶT AI API -->
-  <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>⚙️ Cấu hình Nguồn AI Tạo sinh</h3>
-        <button class="icon-btn" data-close-modal aria-label="Đóng">✕</button>
+        <h3 id="modal-settings-title">Cấu hình Nguồn AI Tạo sinh</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng">
+          <svg aria-hidden="true"><use href="./icons.svg#i-x" /></svg>
+        </button>
       </div>
       <div class="modal-body">
         <div class="form-group">
@@ -234,15 +543,15 @@
           </select>
         </div>
 
-        <div id="fields-offline" class="info-callout">
+        <div id="fields-offline" class="callout callout--info">
           <strong>Chế độ Demo Sư phạm cục bộ:</strong> Hoạt động tức thì mà không cần API Key.
-          Hệ thống kết hợp kết quả phân tích AST/Traceback/Test từ Pyodide với bộ kịch bản gợi ý 4 tầng chuẩn Tin học 10 để demo trọn vẹn luồng nghiên cứu.
+          Hệ thống kết hợp kết quả phân tích AST, phản ví dụ nhỏ nhất và bộ kịch bản 4 tầng chuẩn SGK Tin học 10 để demo trọn vẹn luồng nghiên cứu.
         </div>
 
         <div id="fields-gemini" style="display:none;">
           <div class="form-group">
             <label for="setting-gemini-key">Google Gemini API Key</label>
-            <input id="setting-gemini-key" type="password" placeholder="AIza..." />
+            <input id="setting-gemini-key" type="password" placeholder="AIza…" />
             <small>Chỉ lưu cục bộ trong trình duyệt máy này (localStorage). Lấy miễn phí tại Google AI Studio.</small>
           </div>
           <div class="form-group">
@@ -258,7 +567,7 @@
           </div>
           <div class="form-group">
             <label for="setting-openai-key">API Key</label>
-            <input id="setting-openai-key" type="password" placeholder="sk-..." />
+            <input id="setting-openai-key" type="password" placeholder="sk-…" />
           </div>
           <div class="form-group">
             <label for="setting-openai-model">Tên mô hình</label>
@@ -266,28 +575,30 @@
           </div>
         </div>
 
-        <div class="info-callout warn-callout">
-          🛡️ <strong>Lưu ý nghiên cứu:</strong> Ở mọi chế độ (kể cả Gemini/OpenAI), hệ thống áp dụng <strong>Hàng rào 3 lớp</strong>: Khóa tầng theo kiểm chứng AST, Quét câu lệnh lách luật đầu vào, và Hậu kiểm cắt mã đáp án đầu ra.
+        <div class="callout callout--warn">
+          <strong>Lưu ý nghiên cứu:</strong> Ở mọi chế độ (kể cả Gemini/OpenAI), hệ thống áp dụng <strong>Hàng rào 3 lớp + Canary Token</strong>: khóa tầng gắn kiểm chứng AST, quét câu lệnh lách luật có/không dấu ở đầu vào và hậu kiểm cắt mã đáp án ≥ 2 dòng ở đầu ra.
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-ghost" data-close-modal>Hủy</button>
-        <button id="btn-save-settings" class="btn btn-primary">Lưu cấu hình</button>
+        <button type="button" class="btn btn--quiet btn--sm" data-close-modal>Hủy</button>
+        <button id="btn-save-settings" type="button" class="btn btn--primary btn--sm">Lưu cấu hình</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: NHẬT KÝ NGHIÊN CỨU & XUẤT DỮ LIỆU -->
-  <div id="modal-logs" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="modal-logs" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-logs-title">
     <div class="modal-card modal-wide">
       <div class="modal-header">
-        <h3>📊 Nhật ký Tương tác Nghiên cứu (Dữ liệu thực nghiệm Chương 4)</h3>
-        <button class="icon-btn" data-close-modal aria-label="Đóng">✕</button>
+        <h3 id="modal-logs-title">Nhật ký Tương tác Nghiên cứu (Dữ liệu thực nghiệm Chương 4)</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng">
+          <svg aria-hidden="true"><use href="./icons.svg#i-x" /></svg>
+        </button>
       </div>
       <div class="modal-body">
         <div id="log-stats-grid" class="stats-grid"></div>
         <div class="table-scroll log-table-wrap">
-          <table class="mini-table">
+          <table class="data-table">
             <thead>
               <tr>
                 <th>Giờ</th>
@@ -297,7 +608,7 @@
                 <th>Test</th>
                 <th>Tầng AI</th>
                 <th>Hoàn thiện</th>
-                <th>Ghi chú / Phản tư</th>
+                <th>Ghi chú / Socratic / Phản tư</th>
               </tr>
             </thead>
             <tbody id="log-table-body"></tbody>
@@ -305,10 +616,19 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button id="btn-clear-logs" class="btn btn-danger-outline">🗑️ Xóa nhật ký</button>
+        <button id="btn-clear-logs" type="button" class="btn btn--danger-outline btn--sm">
+          <svg aria-hidden="true"><use href="./icons.svg#i-trash" /></svg>
+          <span>Xóa nhật ký</span>
+        </button>
         <div style="flex:1;"></div>
-        <button id="btn-export-json" class="btn btn-outline">⬇ Xuất JSON</button>
-        <button id="btn-export-csv" class="btn btn-primary">⬇ Xuất CSV (Excel / SPSS)</button>
+        <button id="btn-export-json" type="button" class="btn btn--quiet btn--sm">
+          <svg aria-hidden="true"><use href="./icons.svg#i-download" /></svg>
+          <span>Xuất JSON</span>
+        </button>
+        <button id="btn-export-csv" type="button" class="btn btn--primary btn--sm">
+          <svg aria-hidden="true"><use href="./icons.svg#i-download" /></svg>
+          <span>Xuất CSV (Excel / SPSS)</span>
+        </button>
       </div>
     </div>
   </div>
