@@ -1,7 +1,8 @@
 # Sản phẩm Nghiên cứu Tốt nghiệp (HCMUE – Sư phạm Tin học)
 
 > **Đề tài:** *Nghiên cứu việc sử dụng AI tạo sinh trong hỗ trợ học sinh lớp 10 sửa lỗi và hoàn thiện chương trình Python*  
-> **Hướng triển khai:** Xây dựng Hệ thống Trợ lý AI **PyGuard 10** (Giàn giáo 4 tầng gắn kiểm chứng AST + Hàng rào 3 lớp + Phản tư) theo bố cục **4 Chương** chuẩn Khoa CNTT – HCMUE và Chương trình GDPT 2018 (Tin học lớp 10 – Chủ đề F).
+> **Hướng triển khai:** Xây dựng Hệ thống Trợ lý AI **PyGuard 10** (Giàn giáo 4 tầng gắn kiểm chứng AST + Hàng rào 3 lớp + Phản tư) theo bố cục **4 Chương** chuẩn Khoa CNTT – HCMUE và Chương trình GDPT 2018 (Tin học lớp 10 – Chủ đề F).  
+> **🚀 Demo trực tuyến (GitHub Pages – không cần clone/cài đặt):** **https://caominhtri961.github.io/PyGuard10-HCMUE/** *(hoặc mở trực tiếp https://caominhtri961.github.io/PyGuard10-HCMUE/prototype/)*
 
 ---
 
@@ -37,7 +38,10 @@ SPNC/
 
 ## 2. Cách chạy bản mẫu Web App **PyGuard 10**
 
-### Cách 1 (Nhanh nhất trên Windows – Không cần cài Python/Node)
+### Cách 0 (Nhanh nhất – Xem trực tiếp trên trình duyệt qua GitHub Pages)
+Mở ngay tại: **https://caominhtri961.github.io/PyGuard10-HCMUE/** *(không cần clone repository hay cài đặt phần mềm; Python chạy thật ngay trên trình duyệt bằng Pyodide WebAssembly).*
+
+### Cách 1 (Chạy cục bộ trên Windows – Không cần cài Python/Node)
 1. Mở thư mục `prototype/`.
 2. Nhấp đúp vào file **`Chay_PyGuard10.bat`**.
 3. Trình duyệt sẽ tự động mở tại `http://localhost:8080/`. *(Lưu ý: cần có Internet lần đầu để trình duyệt tải Pyodide WebAssembly và CodeMirror từ CDN).*
