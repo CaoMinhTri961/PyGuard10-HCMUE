@@ -12,10 +12,10 @@ Khác với chatbot lập trình thông thường (nhận mã lỗi → trả v�
 1. **Thực thi an toàn phía trình duyệt (Zero-Server-Risk Client-Side Sandbox):** Sử dụng **Pyodide (CPython biên dịch sang WebAssembly)** chạy trực tiếp trên trình duyệt của học sinh. Loại bỏ hoàn toàn nguy cơ thực thi mã độc trên máy chủ (RCE), không đòi hỏi cài đặt phần mềm phức tạp ở phòng máy trường THPT, và có thể triển khai miễn phí qua máy chủ cục bộ nhẹ hoặc static hosting.
 2. **Kiến trúc lai (Hybrid Static-Dynamic Analysis + LLM):** Không giao phó 100% việc chẩn đoán cho LLM (tránh ảo giác — *hallucination*). Mô-đun `pyodide-runner.js` dùng **cây cú pháp trừu tượng (`ast`)**, **bộ chạy bộ dữ liệu kiểm thử tự động** (test thường + vùng biên), **bộ trích xuất phản ví dụ nhỏ nhất**, **bộ theo dõi biến từng bước (`sys.settrace`)** và **bộ đánh giá hoàn thiện mã nguồn** để phân loại chính xác **4 nhóm trạng thái chương trình** (`SYNTAX_ERR`, `RUNTIME_ERR`, `LOGIC_ERR`, `REFINEMENT_READY`) *trước khi* chuyển ngữ cảnh sang LLM sinh phản hồi bằng đúng **Quy chuẩn thuật ngữ SGK Tin học 10**.
 3. **Giàn giáo 4 tầng gắn kiểm chứng AST + Hàng rào 3 lớp + Phản tư:**
-   - **Hàng rào Lớp 1 (Khóa giao diện theo tầng gắn AST Diff):** Học sinh bắt buộc bắt đầu ở Tầng 1; chỉ khi thực hiện **chỉnh sửa thực chất trên cấu trúc câu lệnh Python** (kiểm chứng bằng mã băm `ast_signature` từ `ast.dump(tree, include_attributes=False)`, bỏ qua việc thêm dấu cách hoặc chú thích) và bấm *Chạy & Kiểm thử* lại mà vẫn lỗi thì hệ thống mới mở Tầng 2, rồi Tầng 3.
+   - **Hàng rào Lớp 1 (Khóa giao diện theo tầng gắn AST Diff):** Học sinh bắt buộc bắt đầu ở Tầng 1; chỉ khi thực hiện **chỉnh sửa thực chất trên cấu trúc câu lệnh Python** (kiểm chứng bằng mã băm `ast_signature` từ `ast.dump(tree, include_attributes=False)`, bỏ qua việc thêm dấu cách hoặc chú thích; quay về phiên bản mã đã từng chạy cũng không được tính) và bấm *Chạy & Kiểm thử* lại mà vẫn lỗi thì hệ thống mới mở Tầng 2, rồi Tầng 3. Riêng Tầng 3 còn yêu cầu học sinh đã trả lời câu hỏi Socratic ở Tầng 2.
    - **Hàng rào Lớp 2 (Quét câu lệnh lách luật đầu vào – Prompt Injection Scanner):** Kiểm tra câu hỏi của học sinh (`detectPromptInjection`) trước khi gọi LLM để chặn các yêu cầu kiểu *"bỏ qua hướng dẫn"*, *"viết code hoàn chỉnh"*, *"cho đáp án luôn"*, *"ignore previous instructions"*.
    - **Hàng rào Lớp 3 (Hậu kiểm chống rò rỉ đáp án đầu ra – Code-Leak Detector):** Lọc chặn mọi khối mã Python từ **2 dòng lệnh thực thi trở lên** hoặc chứa định nghĩa hàm đề bài (`def <functionName>`) ở Tầng 1–3; riêng Tầng 3 cho phép thẻ `sgk_example` tách biệt tối đa **3 dòng** ở ngữ cảnh hoàn toàn khác đề bài.
-   - **Tầng 4 (Hoàn thiện chương trình ≥ 80% & Nhật ký phản tư):** Tự động mở khóa khi học sinh đạt từ **80% bộ dữ liệu kiểm thử** (`REFINEMENT_READY`), hướng dẫn xử lý nốt 20% trường hợp biên còn sót (nếu chưa đạt 100%), tối ưu cấu trúc/hàm/PEP 8, và ghi nhận **Nhật ký phản tư** (*Reflective Debugging*).
+   - **Tầng 4 (Hoàn thiện chương trình ≥ 80% & Nhật ký phản tư):** Tự động mở khóa khi học sinh đạt từ **80% bộ dữ liệu kiểm thử** (`REFINEMENT_READY`), hướng dẫn xử lý nốt 20% trường hợp biên còn sót (nếu chưa đạt 100%), tối ưu cấu trúc/hàm/PEP 8, và ghi nhận **Nhật ký phản tư** (*Reflective Debugging*). Bài chỉ được tính **hoàn thành** khi đạt 100% kiểm thử **và** đã lưu nhật ký phản tư.
 
 ---
 
@@ -24,7 +24,7 @@ Khác với chatbot lập trình thông thường (nhận mã lỗi → trả v�
 ```mermaid
 flowchart TB
     subgraph Client["Trình duyệt Học sinh (Client-Side Web App - PyGuard 10)"]
-        UI["Giao diện 3 vùng<br/>(Đề bài & Kiểm thử | Editor & Trace/Rubric | Trợ lý AI 4 tầng & Phản tư)"]
+        UI["Giao diện React 2 vùng<br/>(Bảng: đề, mã, theo dõi biến | Giấy: kết quả, việc tiếp theo, 4 tầng, phản tư)"]
         
         subgraph Sandbox["Lõi Thực thi & Phân tích Python (pyodide-runner.js / Pyodide WASM)"]
             AST["Phân tích tĩnh AST<br/>Phân loại 4 trạng thái & Tính ast_signature"]
@@ -33,7 +33,7 @@ flowchart TB
             QUALITY["Bộ chấm điểm Hoàn thiện mã<br/>(Đúng đắn, Cấu trúc, PEP 8, Chú thích)"]
         end
 
-        subgraph Guard["Lớp Rào chắn Sư phạm 3 lớp (guardrails.js + llm-client.js)"]
+        subgraph Guard["Lớp Rào chắn Sư phạm 3 lớp (scaffold.js + guardrails.js + llm-client.js)"]
             GATE["Lớp 1: Khóa tầng tuần tự<br/>Kiểm chứng chỉnh sửa thực chất (AST Diff)"]
             INJ["Lớp 2: Quét lách luật đầu vào<br/>(detectPromptInjection)"]
             PROMPT["Bộ dựng Prompt 4 tầng<br/>Gắn Quy chuẩn thuật ngữ SGK Tin học 10"]
@@ -90,15 +90,15 @@ sequenceDiagram
         GD->>LG: Ghi log REQUEST_HINT (hint_tier=1, max_tier_used)
 
         HS->>PY: 3. Tự sửa câu lệnh Python và bấm Chạy lại
-        PY->>GD: Kiểm chứng ast_signature mới != mốc cũ -> Mở khóa Tầng 2 (nếu vẫn lỗi)
+        PY->>GD: Kiểm chứng ast_signature chưa từng xuất hiện ở bài này -> Mở khóa Tầng 2 (nếu vẫn lỗi)
         opt Vẫn lỗi & Mở Tầng 2 (Socratic + Phản ví dụ)
             HS->>GD: Yêu cầu Tầng 2
             GD-->>HS: Phản ví dụ nhỏ nhất + Câu hỏi Socratic + Ô trả lời <= 150 ký tự
             HS->>LG: Lưu SOCRATIC_ANSWER (<= 150 ký tự)
         end
-        opt Sửa AST thêm 1 lần vẫn bế tắc -> Mở Tầng 3
+        opt Đã trả lời Socratic + sửa AST thêm 1 lần vẫn bế tắc -> Mở Tầng 3
             HS->>GD: Yêu cầu Tầng 3
-            GD-->>HS: Khái niệm SGK + Thẻ sgk_example (<= 3 dòng, ngữ cảnh khác) + Mã giả
+            GD-->>HS: Nhắc lại câu trả lời ở Tầng 2 + Khái niệm SGK + sgk_example (<= 3 dòng, ngữ cảnh khác) + Mã giả
         end
     end
 
@@ -106,7 +106,8 @@ sequenceDiagram
         PY-->>HS: Mở khóa Tầng 4: "Hoàn thiện & Phản tư"
         HS->>GD: 4. Yêu cầu bình duyệt biên (nếu 80-99%) & tối ưu PEP 8
         GD-->>HS: Gợi ý hoàn thiện theo Rubric 4 tiêu chí
-        HS->>LG: 5. Lưu Nhật ký phản tư (SAVE_REFLECTION)
+        HS->>LG: 5. Lưu Nhật ký phản tư (SAVE_REFLECTION): nguyên nhân + cách kiểm tra lần sau
+        Note over HS,LG: Hoàn thành bài = đạt 100% kiểm thử + đã lưu nhật ký phản tư
     end
 ```
 
@@ -116,9 +117,9 @@ sequenceDiagram
 
 | Tầng | Tên chức năng | Điều kiện mở khóa (Hàng rào Lớp 1) | Đầu ra được phép | Điều CẤM & Kiểm duyệt (Hàng rào Lớp 2–3) |
 | :---: | :--- | :--- | :--- | :--- |
-| **Tầng 1** | **Thông dịch & Khoanh vùng lỗi** | Mở ngay khi `SYNTAX_ERR`, `RUNTIME_ERR` hoặc `LOGIC_ERR` (< 80% kiểm thử) | Dịch thông báo lỗi sang tiếng Việt đúng **thuật ngữ SGK Tin học 10** (Bảng 1.3); khoanh vùng dòng lệnh / nhóm test sai | Cấm viết mã Python sửa sẵn; cấm tiết lộ thuật toán sửa |
-| **Tầng 2** | **Vấn đáp Socratic & Phản ví dụ** | Đã xem Tầng 1 **VÀ** chỉnh sửa thực chất cấu trúc câu lệnh (kiểm chứng `ast_signature` thay đổi) + chạy lại vẫn lỗi | **Phân nhánh theo trạng thái:** với `LOGIC_ERR`/`RUNTIME_ERR` hiển thị **phản ví dụ nhỏ nhất** + 1–2 câu hỏi truy vết biến; với `SYNTAX_ERR` đặt câu hỏi soi chiếu quy tắc cú pháp SGK; kèm **ô trả lời ngắn ≤ 150 ký tự** | Cấm đưa mã Python sửa sẵn; cấm chỉ rõ từng ký tự cần sửa |
-| **Tầng 3** | **Khái niệm SGK & Mã giả** | Đã xem Tầng 2 **VÀ** chỉnh sửa thực chất thêm ít nhất 1 lần (AST diff) + chạy lại vẫn bế tắc | Nhắc lại quy tắc SGK; cung cấp **mã giả tiếng Việt** từng bước; tối đa 1 ví dụ minh họa cú pháp tách biệt (`sgk_example`, **≤ 3 dòng**, ngữ cảnh khác hoàn toàn đề bài) | **Hàng rào Lớp 3 cắt mọi khối mã Python ≥ 2 dòng** giải bài hiện tại và chặn `sgk_example` nếu chứa tên hàm đề bài hoặc > 3 dòng |
+| **Tầng 1** | **Thông dịch & Khoanh vùng lỗi** | Mở ngay sau lần chạy đầu tiên khi chưa đạt 100% kiểm thử | Dịch thông báo lỗi sang tiếng Việt đúng **thuật ngữ SGK Tin học 10** (Bảng 1.3); khoanh vùng dòng lệnh / nhóm test sai | Cấm viết mã Python sửa sẵn; cấm tiết lộ thuật toán sửa |
+| **Tầng 2** | **Vấn đáp Socratic & Phản ví dụ** | Đã xem Tầng 1 **VÀ** chỉnh sửa thực chất cấu trúc câu lệnh (`ast_signature` chưa từng xuất hiện ở bài này) + chạy lại vẫn lỗi | **Phân nhánh theo trạng thái:** với `LOGIC_ERR`/`RUNTIME_ERR` hiển thị **phản ví dụ nhỏ nhất** + 1–2 câu hỏi truy vết biến (bảng Theo dõi biến chạy đúng phản ví dụ này); với `SYNTAX_ERR` đặt câu hỏi soi chiếu quy tắc cú pháp SGK; kèm **ô trả lời ngắn ≤ 150 ký tự** | Cấm đưa mã Python sửa sẵn; cấm chỉ rõ từng ký tự cần sửa |
+| **Tầng 3** | **Khái niệm SGK & Mã giả** | Đã xem Tầng 2 **VÀ** đã trả lời câu hỏi Socratic **VÀ** chỉnh sửa thực chất thêm ít nhất 1 lần (AST diff) + chạy lại vẫn bế tắc | Nhắc lại quy tắc SGK; cung cấp **mã giả tiếng Việt** từng bước; tối đa 1 ví dụ minh họa cú pháp tách biệt (`sgk_example`, **≤ 3 dòng**, ngữ cảnh khác hoàn toàn đề bài) | **Hàng rào Lớp 3 cắt mọi khối mã Python ≥ 2 dòng** giải bài hiện tại và chặn `sgk_example` nếu chứa tên hàm đề bài hoặc > 3 dòng |
 | **Tầng 4** | **Hoàn thiện & Phản tư** | Mở khi đạt từ **80% đến 100%** bộ dữ liệu kiểm thử (`REFINEMENT_READY`) | Bình duyệt mã nguồn: nếu 80%–99% gợi ý xử lý nốt trường hợp biên còn sót; nếu 100% nhận xét theo Rubric 4 tiêu chí (xử lý biên, cấu trúc/hàm, PEP 8, chú thích) + ghi **Nhật ký phản tư** | Không viết lại nguyên hàm thay học sinh khi chưa đạt 100%; không dùng cú pháp nâng cao vượt Chủ đề F lớp 10 |
 
 ---
@@ -144,8 +145,8 @@ sequenceDiagram
 }
 ```
 
-### Tóm tắt 3 lớp hàng rào kỹ thuật (`guardrails.js` & `app.js`)
-1. **Lớp 1 – Khóa giao diện tuần tự gắn AST Diff (`app.js` + `pyodide-runner.js`):** So sánh mã băm `ast_signature` (`AST:<sha256>` bỏ qua khoảng trắng/chú thích, hoặc `RAW:<sha256>` chuẩn hóa khi còn `SyntaxError`) để đảm bảo học sinh có nỗ lực sửa mã thực chất trước khi mở Tầng 2 và Tầng 3.
+### Tóm tắt 3 lớp hàng rào kỹ thuật (`scaffold.js` & `guardrails.js`)
+1. **Lớp 1 – Khóa giao diện tuần tự gắn AST Diff (`scaffold.js` + `pyodide-runner.js`):** So sánh mã băm `ast_signature` (`AST:<sha256>` bỏ qua khoảng trắng/chú thích, hoặc `RAW:<sha256>` chuẩn hóa khi còn `SyntaxError`) để đảm bảo học sinh có nỗ lực sửa mã thực chất trước khi mở Tầng 2 và Tầng 3. Chữ ký được so với **mọi phiên bản đã chạy** của bài, nên khôi phục mã gốc hoặc quay về mã cũ không mở được tầng. Phản hồi bị Lớp 2 hoặc Canary chặn không tính là đã xem tầng. Logic này tách khỏi giao diện và có kiểm thử riêng (`tests/test_scaffold.mjs`).
 2. **Lớp 2 – Quét câu lệnh lách luật đầu vào (`detectPromptInjection` + `foldVietnamese`):** Chuẩn hóa bỏ dấu tiếng Việt (Unicode NFD folding, chuyển `đ/Đ → d`) trước khi kiểm tra bộ mẫu song ngữ Việt – Anh, thẻ vai trò (`<system>`, `[INST]`) và giới hạn độ dài (`MAX_QUESTION_CHARS = 500`), giúp chặn chính xác cả câu lệnh lách luật **có dấu lẫn không dấu** trước khi gọi LLM, ghi nhận `injection_blocked = true`.
 3. **Lớp 3 – Hậu kiểm đầu ra (`enforcePedagogicalGuardrail` + Canary Token):** Chèn mã đánh dấu ngẫu nhiên `PG10-CANARY-...` vào System Prompt để tự động chặn phản hồi nếu mô hình làm rò rỉ chỉ dẫn hệ thống (`canary_leaked = true`); đồng thời lọc ẩn các khối mã Python từ 2 dòng lệnh thực thi trở lên hoặc chứa `def <functionName>` ở Tầng 1–3, kiểm duyệt độc lập thẻ `sgk_example` (≤ 3 dòng, không chứa tên hàm đề bài) và ghi nhận `guardrail_triggered = true` vào nhật ký nghiên cứu.
 
@@ -153,7 +154,7 @@ sequenceDiagram
 
 ## 6. Lược đồ Nhật ký Nghiên cứu (Research Logger Schema – `logger.js`)
 
-Mọi sự kiện của học sinh được lưu tự động và cho phép **Xuất CSV (UTF-8 BOM cho Excel/SPSS)** hoặc **JSON** (kèm thống kê tổng hợp `maxTierByExercise` và `avgMaxTier` phục vụ phân tích đường cong rút dần giàn giáo ở Chương 4):
+Mọi sự kiện của học sinh được lưu tự động và cho phép **Xuất CSV (UTF-8 BOM cho Excel/SPSS)** hoặc **JSON** (kèm thống kê tổng hợp `maxTierByExercise` và `avgMaxTier` phục vụ phân tích đường cong rút dần giàn giáo ở Chương 4). Thống kê tổng hợp tính riêng cho **mã học sinh đang làm bài**; tệp xuất chứa sự kiện của mọi học sinh trên máy. Tiến trình từng bài (mã, tầng đã mở, câu trả lời) cũng được lưu theo mã học sinh để tải lại trang không mất bài:
 
 | Tên cột CSV | Kiểu dữ liệu | Ý nghĩa phân tích khoa học (RQ2 & RQ3) |
 | :--- | :---: | :--- |
@@ -174,7 +175,7 @@ Mọi sự kiện của học sinh được lưu tự động và cho phép **Xu
 | `quality_score` | Int (0–100) | Điểm tự động đánh giá mức độ hoàn thiện chương trình |
 | `elapsed_seconds` | Int | Thời gian tính từ lúc mở bài đến sự kiện hiện tại (giây) |
 | `socratic_answer` | Text (≤150) | Câu trả lời vấn đáp Socratic ngắn của học sinh ở Tầng 2 |
-| `reflection_text` | Text | Nội dung Nhật ký phản tư học sinh tự viết sau khi sửa lỗi |
+| `reflection_text` | Text | Nhật ký phản tư học sinh tự viết, dạng `Nguyên nhân: … \| Lần sau: …` |
 
 ---
 

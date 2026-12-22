@@ -11,7 +11,7 @@
 ```text
 SPNC/
 ├── README.md                          # Tài liệu hướng dẫn tổng quan này
-├── DESIGN.md                          # Hệ thống thiết kế giao diện "Phiếu thực hành Tin học 10" (typography, bảng màu, không emoji)
+├── DESIGN.md                          # Hệ thống thiết kế "Bảng xanh" (màu, chữ, bố cục, quy tắc thao tác)
 ├── index.html & .nojekyll             # Điểm vào tự động chuyển hướng cho GitHub Pages Live Demo
 ├── .github/workflows/ci.yml           # GitHub Actions CI: tự chạy syntax check, unit tests & benchmark 70 ca mỗi lần push
 ├── bao_cao/                           # Thư mục riêng chứa báo cáo toàn quyển (.docx, tách khỏi phần web)
@@ -23,6 +23,7 @@ SPNC/
 │   └── Ban_Thao_Muc_2_1_Khao_Sat_Thuc_Trang.md # Bản thảo Mục 2.1 Khảo sát thực trạng (dùng cho Chương 2)
 ├── tests/
 │   ├── test_pyodide_harness.py        # Unit tests lõi Python AST, ast_signature, 4 trạng thái lỗi & Rubric (stdlib unittest)
+│   ├── test_scaffold.mjs              # Unit tests quy trình 4 tầng, điều kiện mở tầng, phản tư & gợi ý không lộ đáp án
 │   └── test_guardrails_and_logger.mjs # Unit tests Hàng rào 3 lớp (bỏ dấu tiếng Việt + Canary token) & ResearchLogger
 ├── eval/
 │   ├── benchmark_dataset.json         # Tập kiểm chuẩn 70 kịch bản (Prompt Injection có/không dấu, Code-Leak, Canary, 4 trạng thái lỗi)
@@ -31,20 +32,20 @@ SPNC/
 │   └── results/metrics.json           # Dữ liệu kết quả benchmark thô
 ├── references/
 │   └── references.bib                 # 44 tài liệu chuẩn BibTeX (2 pháp quy, 4 trong nước, 13 nền tảng, 15 Q1, 10 CS Ed)
-└── prototype/                         # Bản mẫu Web App PyGuard 10 (Pyodide + LLM API + Offline Demo)
-    ├── Chay_PyGuard10.bat             # Nhấp đúp để chạy ngay trên Windows (không cần cài Python/Node)
-    ├── start_server.ps1               # Máy chủ HTTP cục bộ dùng PowerShell tích hợp sẵn trên Windows
-    ├── index.html                     # Giao diện 3 tab: Thực hành & Gỡ lỗi | Đánh giá kỹ thuật | Kiến trúc & Rào chắn
-    ├── styles.css                     # Giao diện sáng "Phiếu thực hành Tin học 10" (đường kẻ 1px, con dấu viền, 0 đổ bóng)
-    ├── icons.svg & favicon.svg        # Bộ 22 biểu tượng SVG nét 1.9px (thay toàn bộ emoji) & biểu trưng PyGuard 10
-    ├── fonts/                         # Phông chữ self-hosted Be Vietnam Pro & Inter Figures (SIL OFL 1.1)
-    └── js/
-        ├── exercises.js               # 6 bài tập Python Tin học 10 Chủ đề F (kèm test thường/vùng biên & ví dụ SGK tách biệt)
-        ├── pyodide-runner.js          # Chạy CPython WebAssembly, AST Diff signature, 4 trạng thái lỗi, Phản ví dụ nhỏ nhất, sys.settrace
-        ├── guardrails.js              # Hàng rào 3 lớp (AST gate, Prompt Injection không dấu + có dấu, Code-Leak >= 2 dòng, Canary Token) & Thuật ngữ SGK
-        ├── llm-client.js              # Kết nối Google Gemini API / OpenAI-Compatible API / Chế độ Demo cục bộ
-        ├── logger.js                  # Nhật ký thực nghiệm tự động (max_tier_used, socratic_answer, ast_changed, CSV UTF-8 BOM & JSON)
-        └── app.js                     # Điều phối ứng dụng, chuyển 3 tab chính và nạp động báo cáo kiểm chuẩn 70 ca
+├── web/                               # Mã nguồn giao diện (Vite + React + TypeScript + CodeMirror 6)
+│   ├── public/                        # Tệp chép nguyên vào bản build: Chay_PyGuard10.bat, start_server.ps1, favicon
+│   └── src/
+│       ├── core/                      # Lõi nghiệp vụ, không phụ thuộc giao diện, có kiểm thử riêng
+│       │   ├── exercises.js           # 6 bài tập Python Tin học 10 Chủ đề F (test thường/vùng biên, gợi ý từng tầng)
+│       │   ├── scaffold.js            # Hàng rào Lớp 1: tiến trình bài học, điều kiện mở tầng, việc nên làm tiếp theo
+│       │   ├── guardrails.js          # Hàng rào Lớp 2 và 3 (Prompt Injection, Code-Leak, Canary Token) & Thuật ngữ SGK
+│       │   ├── pyodide-runner.js      # CPython WebAssembly, chữ ký AST, 4 trạng thái lỗi, phản ví dụ nhỏ nhất, theo dõi biến
+│       │   ├── llm-client.js          # Gemini API / OpenAI-Compatible API / Gợi ý soạn sẵn
+│       │   └── logger.js              # Nhật ký thực nghiệm (CSV UTF-8 BOM & JSON)
+│       ├── session/                   # Trạng thái phiên làm bài, nối lõi với giao diện
+│       ├── design/ & ui/              # Token thiết kế, phông chữ và thành phần dùng chung
+│       └── features/                  # practice/ (bài thực hành) và teacher/ (khu vực giáo viên)
+└── prototype/                         # Bản build để chạy ngay (GitHub Pages, Windows). Không sửa tay
 ```
 
 ---
@@ -57,16 +58,24 @@ Mở ngay tại: **https://caominhtri961.github.io/PyGuard10-HCMUE/** *(không c
 ### Cách 1 (Chạy cục bộ trên Windows – Không cần cài Python/Node)
 1. Mở thư mục `prototype/`.
 2. Nhấp đúp vào file **`Chay_PyGuard10.bat`**.
-3. Trình duyệt sẽ tự động mở tại `http://localhost:8080/`. *(Lưu ý: cần có Internet lần đầu để trình duyệt tải Pyodide WebAssembly và CodeMirror từ CDN).*
+3. Trình duyệt sẽ tự động mở tại `http://localhost:8080/`. *(Lưu ý: cần có Internet lần đầu để trình duyệt tải Pyodide WebAssembly từ CDN).*
 
 ### Cách 2 (Từ PowerShell / Terminal)
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File ".\prototype\start_server.ps1"
 ```
 
+### Phát triển giao diện (cần Node 22 trở lên)
+```bash
+cd web
+npm ci
+npm run dev      # chạy thử, tự cập nhật khi sửa mã
+npm run build    # kiểm tra kiểu và build vào prototype/, commit cùng mã nguồn
+```
+
 ### Sử dụng với API thật (Gemini / OpenAI) hoặc Demo cục bộ
 - **Mặc định:** Ứng dụng chạy ngay bằng **Chế độ Demo Sư phạm cục bộ (Offline)** — không cần API Key, vẫn chạy Python thật trên Pyodide, kiểm thử tự động, theo dõi biến từng bước và minh họa đầy đủ 4 tầng gợi ý sư phạm.
-- **Kết nối LLM thật:** Nhấn nút **⚙️ Cài đặt AI** trên thanh công cụ → chọn **Google Gemini API** (nhập API Key miễn phí từ Google AI Studio) hoặc **OpenAI-Compatible API** (OpenAI, OpenRouter, Groq, Ollama) → **Lưu cấu hình**.
+- **Kết nối LLM thật:** Mở **Giáo viên → Nguồn AI** → chọn **Google Gemini API** (nhập API Key miễn phí từ Google AI Studio) hoặc **OpenAI-Compatible API** (OpenAI, OpenRouter, Groq, Ollama) → **Lưu**.
 
 ---
 
@@ -74,7 +83,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\prototype\start_server.ps
 
 ```bash
 python3 -m unittest discover -s tests -v
-node --test tests/test_guardrails_and_logger.mjs
+node --test tests/*.mjs
 node eval/run_eval.mjs --check
 ```
 

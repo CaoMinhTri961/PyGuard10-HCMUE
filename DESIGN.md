@@ -1,47 +1,74 @@
 ---
-version: "2.0"
-name: "Phiếu thực hành Tin học 10"
-description: "Giao diện web học thuật cho hệ thống trợ lý AI sư phạm PyGuard 10 — lấy cảm hứng từ phong cách phiếu biểu mẫu hành chính/học thuật sắc nét (giấy trắng, dải tiêu đề xanh đậm, đường kẻ 1px, con dấu viền mực, số liệu tabular)."
+version: "4.0"
+name: "Bảng xanh"
+description: "Giao diện PyGuard 10: khung mã là tấm bảng xanh để làm việc, phần giấy trắng để đọc kết quả và gợi ý."
 colors:
-  masthead: "#16324A"
-  primary: "#1E4E79"
-  primary-hover: "#153A5B"
-  surface: "#FFFFFF"
-  ground: "#F2F4F7"
-  tint: "#EEF3F8"
-  ink: "#172131"
-  ink-secondary: "#485365"
-  ink-quiet: "#5B6577"
-  rule: "#D6DDE7"
-  rule-strong: "#A9B5C5"
-  stamp-ok: "#166534"
-  stamp-warn: "#9A5507"
-  stamp-red: "#B42318"
-  stamp-grey: "#596273"
+  board: "#17382F"
+  chalk: "#F3F4EC"
+  chalk-dim: "#ADC6BA"
+  chalk-yellow: "#F7D566"
+  ground: "#EFF3F0"
+  paper: "#FFFFFF"
+  ink: "#14241E"
+  ink-secondary: "#4B5D55"
+  rule: "#D6DFDA"
+  green: "#1A6A4E"
+  red: "#B42318"
+  amber: "#825000"
 typography:
-  sans: "Be Vietnam Pro (OFL, self-hosted woff2)"
-  figures: "Inter Figures Subset (OFL, tabular-nums)"
-  mono: "JetBrains Mono"
+  sans: "IBM Plex Sans 400/500/600 (OFL, self-hosted woff2)"
+  mono: "IBM Plex Mono 400/500 (OFL, self-hosted woff2)"
+  base: "16px; 17px từ 1500px, 18px từ 1700px, 19px từ 1900px"
+  scale: "0.875 / 1 / 1.1875 / 1.5 / 2 rem"
 rounded:
-  chip: "3px"
-  card: "4px"
+  control: "8px"
+  surface: "14px"
 motion:
   state-change: "150ms cubic-bezier(0.16, 1, 0.3, 1)"
-  stamp: "220ms cubic-bezier(0.16, 1, 0.3, 1)"
 ---
 
-# Hệ thống thiết kế PyGuard 10 — "Phiếu thực hành Tin học 10"
+# Hệ thống thiết kế PyGuard 10: "Bảng xanh"
 
-## 1. Triết lý thị giác
-PyGuard 10 phục vụ đồng thời **hai đối tượng**: học sinh lớp 10 đang tập trung sửa lỗi lập trình Python tại phòng máy THPT, và giáo viên / hội đồng đánh giá khóa luận (HCMUE) kiểm tra kiến trúc sư phạm, hàng rào 3 lớp và số liệu kiểm chuẩn.
+Token nằm trong `web/src/design/tokens.css`. Thành phần dùng chung nằm trong `web/src/ui/`.
 
-Thay vì phong cách chatbot bong bóng trang trí nhiều emoji và bóng đổ dày, giao diện được thiết kế theo tinh thần **phiếu thực hành học thuật chuẩn mực** *(lấy cảm hứng từ hệ thống thiết kế "Phiếu biên nhận một cửa" của Trần Lý Nhật Hào trong VN-Legal-Agentic-RAG)*:
-- **Không bóng đổ trang trí (`box-shadow: none`)**: Phân tách không gian bằng đường kẻ `1px` (`#D6DDE7`, `#A9B5C5`), đầu phiếu nền xanh nhạt (`#EEF3F8`) và đường xé nét đứt (`1px dashed`) trước khu vực phản tư.
-- **Không emoji trong giao diện điều khiển**: Toàn bộ biểu tượng sử dụng bộ vector SVG mảnh (`prototype/icons.svg`, nét `1.8px`, màu `currentColor`).
-- **Con dấu viền mực (`.stamp`)**: Nhãn trạng thái in hoa (`SYNTAX_ERR`, `RUNTIME_ERR`, `LOGIC_ERR`, `REFINEMENT_READY`, `VÙNG BIÊN`, `ĐẠT`, `SAI`, `ĐÃ CHẶN`) chỉ dùng viền `1.5px`, không tô đặc gây rối mắt; màu đỏ `#B42318` chỉ dành cho lỗi, test sai và cảnh báo rào chắn.
-- **Chữ số thẳng cột (`.num`)**: Mọi số dòng, tỷ lệ test `4/5`, điểm Rubric `80/100`, tầng tối đa `max_tier_used` và bảng benchmark `70/70` đều dùng chữ số đồng rộng (`tabular-nums`).
+## 1. Trọng tâm
+Học sinh lớp 10 mở trang để làm một việc: **chạy chương trình, hiểu lỗi, tự sửa**. Mọi thứ khác nhường chỗ.
 
-## 2. Cấu trúc 3 chế độ xem (Tabs)
-1. **Thực hành & Gỡ lỗi (`#thuc-hanh`):** Bàn làm việc 3 phiếu rõ số thứ tự (`01. Đề bài & Kiểm thử`, `02. Trình soạn thảo & Chẩn đoán`, `03. Giàn giáo AI 4 tầng & Phản tư`).
-2. **Đánh giá kỹ thuật (`#danh-gia`):** Trình bày trực tiếp số liệu kiểm chuẩn tái lập `70/70` nạp từ `eval/results/metrics.json` (có bản nhúng dự phòng) phục vụ hội đồng thẩm định.
-3. **Kiến trúc & Rào chắn (`#kien-truc`):** Trang đọc chuẩn `72ch` minh họa sơ đồ SVG kiến trúc lai, bảng 4 tầng ánh xạ lý thuyết, hàng rào 3 lớp + Canary Token và quy chuẩn thuật ngữ SGK Tin học 10.
+- **Bảng xanh** là nơi làm việc và là vùng đậm duy nhất trên màn hình. Nút Chạy màu phấn vàng là nút duy nhất có màu đó.
+- **Giấy trắng** là nơi đọc, luôn theo một thứ tự: kết quả, việc nên làm tiếp, một bước hỗ trợ.
+- Đánh giá, kiến trúc, nhật ký và nguồn AI thuộc khu vực giáo viên, không nằm trên màn hình học sinh.
+
+## 2. Hiện đúng lúc
+| Thời điểm | Học sinh thấy |
+|---|---|
+| Chưa chạy | Kết quả mong đợi, lời nhắc đoán trước. Chưa có gợi ý. |
+| Đã chạy, còn lỗi | Loại lỗi, dòng lỗi được tô trên bảng, đường đi 5 bước |
+| Bước còn khóa | Danh sách điều kiện, mục nào đã xong |
+| Có phản ví dụ | Theo dõi biến mở ngay dưới mã, dòng đang chạy được tô |
+| Từ 80% | Hoàn thiện và Phản tư mở |
+| 100% và có nhật ký | Bài được đánh dấu hoàn thành, nút sang bài kế tiếp |
+
+Gợi ý vừa mở không tự biến mất. Giao diện chỉ tự chuyển bước sau một lần chạy mới.
+
+## 3. Chữ
+- IBM Plex Sans cho giao diện, IBM Plex Mono cho mã. Hai kiểu cùng họ, đủ dấu tiếng Việt, phân biệt rõ 0/O và 1/l/I.
+- Năm cỡ, ba độ đậm. Chữ chính 16px trở lên; nhãn phụ 14px.
+- Cỡ chữ, chiều cao dòng và khoảng đệm của khung mã (`--code-*`) luôn là số nguyên px. Giá trị lẻ làm số dòng lệch khỏi dòng mã.
+- Mã tự xuống dòng để không ký tự nào bị che, nhất là dấu hai chấm cuối câu lệnh.
+
+## 4. Màu
+- Xanh lá là hành động trên giấy và trạng thái đạt. Đỏ chỉ dùng cho lỗi và test sai. Hổ phách cho trạng thái gần đúng hoặc gợi ý đã cũ.
+- Trạng thái luôn có chữ hoặc biểu tượng đi kèm, không chỉ dựa vào màu.
+- Tương phản chữ tối thiểu 4,5:1.
+
+## 5. Bố cục và thao tác
+- Từ 1024px: hai vùng cạnh nhau, vừa một màn hình, mỗi vùng cuộn riêng. Hẹp hơn: xếp dọc, chạy xong tự cuộn tới kết quả. Không cuộn ngang từ 320px.
+- Nút và ô nhập cao tối thiểu 44px trên máy tính bảng và điện thoại.
+- `Ctrl + Enter` chạy, `Esc` rời khung mã, phím mũi tên chuyển bước.
+- Con trỏ trong khung mã đứng yên, không nhấp nháy. Khi hệ điều hành bật giảm chuyển động, mọi hoạt ảnh tắt hẳn.
+- Biểu tượng Lucide, một độ dày nét. Không emoji. Bóng đổ chỉ dùng cho hộp thoại.
+
+## 6. Mở rộng
+- Thêm bài tập: thêm một mục vào `web/src/core/exercises.js`; thanh bài, tiến trình và nhật ký tự nhận.
+- Thêm trang giáo viên: thêm một mục vào `PAGES` trong `features/teacher/Teacher.tsx` và vào `TEACHER_PAGES` trong `App.tsx`.
+- Đổi giao diện: sửa token trước, không viết màu hay cỡ chữ trực tiếp trong thành phần.
