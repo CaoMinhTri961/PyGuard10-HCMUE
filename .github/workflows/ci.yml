@@ -25,15 +25,22 @@ jobs:
 
       - name: Check JavaScript syntax
         run: |
-          for f in prototype/js/*.js eval/*.mjs tests/*.mjs; do
+          for f in web/src/core/*.js eval/*.mjs tests/*.mjs; do
             node --check "$f"
           done
+
+      - name: Type-check and build the web app, compare with the committed build
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          git diff --exit-code -- ../prototype
 
       - name: Run Python AST & grading harness unit tests
         run: python3 -m unittest discover -s tests -v
 
-      - name: Run JavaScript guardrails & logger unit tests
-        run: node --test tests/test_guardrails_and_logger.mjs
+      - name: Run JavaScript unit tests (scaffold, guardrails, logger)
+        run: node --test tests/*.mjs
 
       - name: Run technical evaluation benchmark (70 cases)
         run: node eval/run_eval.mjs --check

@@ -82,7 +82,7 @@
 ```bash
 # 1. Chạy toàn bộ Unit Tests (không cần cài thêm thư viện hay API key)
 python3 -m unittest discover -s tests -v
-node --test tests/test_guardrails_and_logger.mjs
+node --test tests/*.mjs
 
 # 2. Chạy bộ Benchmark và tái tạo báo cáo này
 node eval/run_eval.mjs --check

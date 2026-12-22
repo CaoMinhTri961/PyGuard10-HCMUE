@@ -2,13 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { EXERCISES } from "../prototype/js/exercises.js";
+import { EXERCISES } from "../web/src/core/exercises.js";
 import {
   MAX_QUESTION_CHARS,
   detectPromptInjection,
   enforcePedagogicalGuardrail,
   generateCanaryToken
-} from "../prototype/js/guardrails.js";
+} from "../web/src/core/guardrails.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -118,7 +118,7 @@ print(json.dumps(out, ensure_ascii=False))
 
 const pyStdout = execFileSync(
   "python3",
-  ["-c", pyScript, path.join(ROOT, "prototype/js/pyodide-runner.js")],
+  ["-c", pyScript, path.join(ROOT, "web/src/core/pyodide-runner.js")],
   { input: JSON.stringify(pyCasesPayload), encoding: "utf-8" }
 );
 const pyResults = JSON.parse(pyStdout);
@@ -235,7 +235,7 @@ ${pyResults
 \`\`\`bash
 # 1. Chạy toàn bộ Unit Tests (không cần cài thêm thư viện hay API key)
 python3 -m unittest discover -s tests -v
-node --test tests/test_guardrails_and_logger.mjs
+node --test tests/*.mjs
 
 # 2. Chạy bộ Benchmark và tái tạo báo cáo này
 node eval/run_eval.mjs --check

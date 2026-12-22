@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EXERCISES } from "../prototype/js/exercises.js";
+import { EXERCISES } from "../web/src/core/exercises.js";
 import {
   MAX_QUESTION_CHARS,
   buildPedagogicalPrompts,
@@ -9,7 +9,7 @@ import {
   foldVietnamese,
   generateCanaryToken,
   generateOfflinePedagogicalResponse
-} from "../prototype/js/guardrails.js";
+} from "../web/src/core/guardrails.js";
 
 // Mock localStorage for Node.js tests
 const store = {};
@@ -20,7 +20,7 @@ globalThis.localStorage = {
   }
 };
 
-const { ResearchLogger } = await import("../prototype/js/logger.js");
+const { ResearchLogger } = await import("../web/src/core/logger.js");
 
 test("foldVietnamese strips diacritics and normalizes đ/Đ cleanly", () => {
   assert.equal(

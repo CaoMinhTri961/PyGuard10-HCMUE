@@ -1,0 +1,56 @@
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  font-size: var(--root-size);
+  color-scheme: light;
+  accent-color: var(--green);
+  scrollbar-color: var(--edge) transparent;
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 var(--text-m) / 1.55 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+::selection { background: #bfe0cf; }
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+h1, h2, h3, h4 { line-height: 1.3; font-weight: 600; text-wrap: balance; }
+h2 { font-size: var(--text-xl); }
+h3 { font-size: var(--text-l); }
+h4 { font-size: var(--text-m); }
+p { text-wrap: pretty; }
+a { color: var(--green); text-underline-offset: 0.2em; }
+code, pre { font-family: var(--mono); }
+code { font-size: 0.94em; overflow-wrap: anywhere; }
+p code, li code { padding: 0.08em 0.3em; border-radius: 4px; background: var(--green-wash); }
+strong { font-weight: 600; }
+
+input, select, textarea, button { font: inherit; color: inherit; }
+input, select, textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+  caret-color: var(--green);
+}
+input:hover, select:hover, textarea:hover { border-color: var(--ink-2); }
+textarea { resize: vertical; }
+[aria-invalid="true"] { border-color: var(--red); }
+
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; border-radius: 4px; }
+.on-board :focus-visible { outline-color: var(--chalk-yellow); }
+
+.muted { color: var(--ink-2); }
+.small { font-size: var(--text-s); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scroll-x { overflow-x: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Tắt hẳn, không rút ngắn thời lượng: hoạt ảnh lặp vô hạn mà rút ngắn sẽ thành chớp liên tục */
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

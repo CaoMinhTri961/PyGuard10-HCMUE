@@ -4,7 +4,7 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-RUNNER_JS = ROOT / "prototype" / "js" / "pyodide-runner.js"
+RUNNER_JS = ROOT / "web" / "src" / "core" / "pyodide-runner.js"
 
 
 def load_harness():
@@ -137,6 +137,18 @@ class TestPyodideHarness(unittest.TestCase):
         self.assertEqual(res["state_code"], "REFINEMENT_READY")
         self.assertEqual(res["quality"]["total"], 100)
         self.assertIsNone(res["minimal_counterexample"])
+
+    def test_trace_follows_minimal_counterexample(self):
+        # n = 60 sai trước nhưng n = 6 mới là phản ví dụ nhỏ nhất
+        tcs = json.dumps([
+            {"name": "lớn", "type": "boundary", "args": [60], "expected": 930},
+            {"name": "nhỏ", "type": "boundary", "args": [6], "expected": 12},
+        ])
+        code = "def f(n):\n    t = 0\n    for i in range(1, n):\n        if i % 2 == 0:\n            t += i\n    return t\n"
+        res = json.loads(EVAL_FN(code, "f", tcs))
+        self.assertEqual(res["minimal_counterexample"]["name"], "nhỏ")
+        self.assertEqual(res["trace_source_test"], "nhỏ")
+        self.assertEqual(res["trace_steps"][0]["vars"]["n"], "6")
 
 
 if __name__ == "__main__":
