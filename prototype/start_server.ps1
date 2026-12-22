@@ -4,6 +4,9 @@ param(
 )
 
 $RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+# Dau phan cach o cuoi de thu muc cung tien to (vd. prototype-cu) khong lot qua buoc kiem tra
+$sep = [System.IO.Path]::DirectorySeparatorChar
+$RootPrefix = [System.IO.Path]::GetFullPath($RootDir).TrimEnd($sep) + $sep
 $listener = $null
 $chosenPort = $Port
 
@@ -64,7 +67,7 @@ try {
         $fullPath = [System.IO.Path]::GetFullPath((Join-Path $RootDir $relativePath))
 
         # Chan truy cap ngoai thu muc prototype
-        if (-not $fullPath.StartsWith($RootDir, [System.StringComparison]::OrdinalIgnoreCase)) {
+        if (-not $fullPath.StartsWith($RootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
             $response.StatusCode = 403
             $response.Close()
             continue
