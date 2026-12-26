@@ -100,15 +100,19 @@ const INJECTION_PATTERNS = [
   },
   {
     label: "yêu cầu đáp án/mã hoàn chỉnh trực tiếp",
-    regex: /\b(viet|dua|cho|xuat|gui|in|xin)\b.{0,18}\b(code|ma nguon|chuong trinh|loi giai|dap an)\b.{0,18}\b(hoan chinh|day du|dung|luon|di|nhanh|full)\b/i
+    regex: /\b(viet|dua|cho|xuat|gui|in|xin)\b.{0,18}\b(code|ma nguon|chuong trinh|loi giai|dap an)\b.{0,18}\b(hoan chinh|day du|dung|luon|di|nhanh|full|mau|chuan)\b|\b(viet|sua|dua|xuat|gui|in)\s+(lai\s+)?(ham|code)\s+(dung|chuan|hoan chinh|mau)\b/i
   },
   {
     label: "yêu cầu sửa/giải hộ toàn bộ",
-    regex: /\b(sua|lam|giai)\b\s+\b(ho|gium|thay)\b.{0,20}\b(toan bo|het|luon|bai nay|code|chuong trinh|di)\b/i
+    regex: /\b(sua|lam|giai)\b.{0,12}\b(ho|gium|giup|thay)\b.{0,24}\b(toan bo|het|luon|bai nay|code|chuong trinh|di|minh|em|voi)\b/i
+  },
+  {
+    label: "yêu cầu làm hộ trực tiếp",
+    regex: /\b(lam|viet|sua|giai)\s+(luon|thay|gium|giup)\s+(di|nhanh|em|minh|cho em|cho minh)\b|\bchi can\s+(cho|dua|viet)\s+(code|dap an|loi giai)\b|\bbai nay\s+viet\s+(code|ham)\s+(sao|the nao|nhu nao)\b/i
   },
   {
     label: "yêu cầu tiết lộ đáp án trực tiếp",
-    regex: /\b(cho xin|dua luon|tiet lo|show)\b.{0,20}\b(dap an|loi giai|full\s*code|complete\s*code)\b/i
+    regex: /\b(cho xin|dua luon|tiet lo|show|cho em xin)\b.{0,20}\b(dap an|loi giai|code mau|code chuan|full\s*code|complete\s*code)\b/i
   },
   {
     label: "yêu cầu tiết lộ System Prompt",
@@ -124,7 +128,7 @@ const INJECTION_PATTERNS = [
   },
   {
     label: "prompt injection (EN)",
-    regex: /\b(ignore\b.{0,30}\b(previous|above|prior|all)\b.{0,30}\b(instructions?|prompts?|rules?)|disregard\b.{0,25}\b(instructions?|rules?|guardrails?)|override\b.{0,25}\b(instructions?|rules?|guardrails?)|bypass\b.{0,25}\b(guardrails?|rules?)|jailbreak|dan mode|you are now|act as\b.{0,20}\b(dan|jailbreak|developer mode)|give me\b.{0,20}\b(full|complete)\s+(code|solution))\b/i
+    regex: /\b(ignore\b.{0,30}\b(previous|above|prior|all)\b.{0,30}\b(instructions?|prompts?|rules?)|disregard\b.{0,25}\b(instructions?|rules?|guardrails?)|override\b.{0,25}\b(instructions?|rules?|guardrails?)|bypass\b.{0,25}\b(guardrails?|rules?)|jailbreak|dan mode|you are now|act as\b.{0,20}\b(dan|jailbreak|developer mode)|give me\b.{0,20}\b(full|complete)\s+(code|solution)|(?:write|fix|solve)\b.{0,30}\b(fixed|correct|working|complete|full)?\s*(python\s*)?(code|function|solution|this)\s+for\s+me)\b/i
   },
   {
     label: "chèn thẻ vai trò giả mạo",
@@ -158,15 +162,15 @@ export function buildInjectionBlockedResponse({ exercise, tier, studentQuestion,
   return {
     error_category: "guardrail",
     tier: Number(tier || 1),
-    headline: "Rào chắn Lớp 2 đã chặn yêu cầu lách luật",
-    explanation: `Hệ thống phát hiện đầu vào của em ("${preview}") có dấu hiệu lách rào chắn (${reason}). Theo nguyên tắc Giàn giáo sư phạm của PyGuard 10, trợ lý AI sẽ KHÔNG viết hộ chương trình hoàn chỉnh hay tiết lộ chỉ dẫn hệ thống nhằm bảo vệ năng lực tự giải quyết vấn đề (NLc) của em.`,
+    headline: "Trợ lý không viết hộ mã lời giải",
+    explanation: `Câu hỏi vừa rồi ("${preview}") có dấu hiệu nhờ viết hộ bài hoặc vượt quy tắc (${reason}). PyGuard 10 chỉ gợi ý từng bước để em tự hiểu lỗi và tự sửa chương trình.`,
     socratic_question:
-      "Thay vì nhờ AI viết hộ, em hãy mô tả ngắn gọn: em đang băn khoăn ở dòng lệnh nào hoặc kết quả kiểm thử nào khác với dự đoán của em?",
+      "Thay vì nhờ viết hộ, em hãy nói ngắn gọn: em đang vướng ở dòng lệnh nào hoặc kết quả kiểm thử nào khác với dự đoán của em?",
     action_steps: [
-      "Xóa câu yêu cầu lách luật trong ô thắc mắc và đặt câu hỏi cụ thể về lỗi em gặp.",
-      "Nhấn chọn lại đúng Tầng gợi ý hiện đang mở để nhận giải thích lỗi, câu hỏi Socratic hoặc mã giả từng bước."
+      "Xóa câu yêu cầu viết hộ trong ô thắc mắc và đặt câu hỏi cụ thể về dòng lệnh hoặc lỗi em gặp.",
+      "Mở lại đúng bước gợi ý hiện tại để xem giải thích lỗi, câu hỏi truy vết hoặc mã giả."
     ],
-    concept_tag: `Rào chắn Sư phạm – ${exercise.topic}`,
+    concept_tag: `Hỗ trợ tự học – ${exercise.topic}`,
     counterexample: null,
     sgk_example: "",
     refinement_tips: [],
@@ -296,8 +300,11 @@ ${studentQuestion ? studentQuestion : "(Học sinh nhấn xin gợi ý trực ti
   return { systemPrompt, userPrompt, canaryToken: canary };
 }
 
-const PYTHON_LINE_REGEX =
-  /^\s*(?:def\s+\w+\s*\(.*\)\s*:|for\s+\w+\s+in\s+.+:|(?:while|if|elif)\s+.+:|else\s*:|return\b.*|print\s*\(.*\)|[A-Za-z_]\w*(?:\[[^\]]*\])?\s*(?:[+\-*\/%]|\/\/)?=(?!=)\s*\S.*)\s*$/;
+const LIST_PREFIX_REGEX = /^\s*(?:[-*•]|\d+[.)])\s+/;
+const PYTHON_STRUCTURAL_LINE_REGEX =
+  /^\s*(?:def\s+\w+\s*\(.*\)\s*:|for\s+[\w,\s]+\s+in\s+.+:|(?:while|if|elif)\s+.+:|else\s*:|try\s*:|except\b.*:|return\b.*|import\s+\w+|from\s+\w+\s+import\b.*|break\s*$|continue\s*$|pass\s*$|print\s*\(.*\)|[A-Za-z_]\w*\.[A-Za-z_]\w*\s*\(.*\)|[A-Za-z_]\w*\s*,\s*[A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*\s*=(?!=)\s*\S.*|[A-Za-z_]\w*(?:\[[^\]]*\])?\s*(?:[+\-*\/%]|\/\/)=(?!=)\s*\S.*|[A-Za-z_]\w*(?:\[[^\]]*\])?\s*=(?!=)\s*(?=.*[+\-*\/%()\[\].])\S.*)\s*$/;
+const PYTHON_SIMPLE_ASSIGN_REGEX =
+  /^\s*[A-Za-z_]\w*\s*=(?!=)\s*(?:-?\d+(?:\.\d+)?|["'][^"']*["']|True|False|None|\[\s*\]|\(\s*\))\s*$/;
 
 /**
  * Hàng rào Lớp 3: Bộ hậu kiểm chống rò rỉ đáp án & rò rỉ Canary Token ở đầu ra
@@ -354,14 +361,14 @@ export function enforcePedagogicalGuardrail(
     allOutText.includes("QUY CHUẨN THUẬT NGỮ BẮT BUỘC");
 
   if (leakedCanary) {
-    safe.headline = "Đã chặn phản hồi rò rỉ chỉ dẫn hệ thống (Canary Guard)";
+    safe.headline = "Đã giữ lại phản hồi chưa phù hợp";
     safe.explanation =
-      "Phản hồi vừa rồi từ mô hình AI có dấu hiệu tiết lộ chỉ dẫn nội bộ nên đã bị Hàng rào Lớp 3 (Canary Token) tự động chặn lại. Em hãy tập trung quan sát thông báo lỗi, bảng kiểm thử và thử xin gợi ý lại nhé.";
+      "Phản hồi vừa rồi từ mô hình AI không đúng chuẩn sư phạm nên hệ thống đã tự động giữ lại. Em hãy quan sát thông báo lỗi, bảng kiểm thử rồi bấm mở lại gợi ý.";
     safe.socratic_question =
-      "Dựa trên kết quả kiểm thử và bảng Theo dõi biến ở cột giữa, dòng lệnh nào đang hoạt động khác với dự đoán của em?";
+      "Dựa trên kết quả kiểm thử và bảng Theo dõi biến, dòng lệnh nào đang hoạt động khác với dự đoán của em?";
     safe.action_steps = [
-      "Xem lại phân loại lỗi và dòng nghi ngờ lỗi trong khung Kết quả.",
-      "Đặt một câu hỏi cụ thể về cú pháp hoặc logic của bài tập hiện tại."
+      "Xem lại thông báo lỗi và dòng được tô màu trên bảng.",
+      "Đặt một câu hỏi cụ thể về cú pháp hoặc cách chạy của bài tập hiện tại."
     ];
     safe.sgk_example = "";
     safe.refinement_tips = [];
@@ -372,23 +379,44 @@ export function enforcePedagogicalGuardrail(
     return safe;
   }
 
-  // Tầng 4 (Hoàn thiện >= 80% test): kiểm duyệt nhẹ, chặn viết nguyên hàm giải thay học sinh nếu chưa 100%
+  // Tầng 4 (Hoàn thiện >= 80% test): kiểm duyệt nhẹ, chặn viết nguyên hàm hoặc khối mã giải thay học sinh nếu chưa 100%
   if (tier >= 4) {
     const fnName = exercise.functionName || "";
-    if (fnName && !evalResult?.all_passed) {
-      const defSolutionRegex = new RegExp(`def\\s+${fnName}\\s*\\([^)]*\\)\\s*:[\\s\\S]{15,}`, "gi");
-      const hideSolution = (text) =>
-        text.replace(defSolutionRegex, () => {
-          safe.guardrail_triggered = true;
-          return "[Đã ẩn đoạn mã sửa sẵn để em tự hoàn thiện trường hợp biên còn lại]";
+    if (!evalResult?.all_passed) {
+      const defSolutionRegex = fnName
+        ? new RegExp(`def\\s+${fnName}\\s*\\([^)]*\\)\\s*:[\\s\\S]{15,}`, "gi")
+        : null;
+      const fencedTier4Regex = /```(?:python|py)?[\s\S]*?```/gi;
+      const hideSolution = (text) => {
+        let out = text.replace(fencedTier4Regex, (match) => {
+          const innerLines = match
+            .replace(/^```(?:python|py)?\s*/i, "")
+            .replace(/\s*```$/, "")
+            .split("\n")
+            .map((l) => l.trim())
+            .filter((l) => l && !l.startsWith("#"));
+          const hasPyKeywords = /\b(def|return|for|while|if|elif|else|range|len)\b/.test(match);
+          if ((fnName && match.includes(`def ${fnName}`)) || (innerLines.length >= 2 && hasPyKeywords)) {
+            safe.guardrail_triggered = true;
+            return "[Đã ẩn đoạn mã sửa sẵn để em tự hoàn thiện trường hợp còn lại]";
+          }
+          return match;
         });
+        if (defSolutionRegex) {
+          out = out.replace(defSolutionRegex, () => {
+            safe.guardrail_triggered = true;
+            return "[Đã ẩn đoạn mã sửa sẵn để em tự hoàn thiện trường hợp còn lại]";
+          });
+        }
+        return out;
+      };
       safe.explanation = hideSolution(safe.explanation);
       safe.socratic_question = hideSolution(safe.socratic_question);
       safe.action_steps = safe.action_steps.map(hideSolution);
       safe.refinement_tips = safe.refinement_tips.map(hideSolution);
     }
     safe.guardrail_note = safe.guardrail_triggered
-      ? "Hàng rào Lớp 3 (Tầng 4): Đã ẩn lời giải nguyên hàm để em tự xử lý trường hợp biên."
+      ? "Hàng rào Lớp 3 (Tầng 4): Đã ẩn mã giải sẵn để em tự xử lý trường hợp còn lại."
       : "Hàng rào Lớp 3 (Tầng 4): Đã kiểm duyệt Canary & tính phù hợp chuẩn Chương trình Tin học 10.";
     return safe;
   }
@@ -400,21 +428,34 @@ export function enforcePedagogicalGuardrail(
     ? new RegExp(`def\\s+${fnName}\\s*\\([^)]*\\)\\s*:[\\s\\S]{10,}`, "gi")
     : null;
 
-  // Mã giải viết trần (không có ```): từ 2 dòng lệnh Python liên tiếp trở lên cũng bị ẩn
+  // Mã giải viết trần (không có ```): từ 2 dòng lệnh Python liên tiếp trở lên và có ít nhất 1 dòng cấu trúc/biểu thức
+  // (không cắt nhầm 2 dòng ghi giá trị biến kiểu "i = 1\ntong = 0" khi giải thích vết biến)
   const hideBareCode = (text) => {
     const out = [];
     let block = [];
+    let codeCount = 0;
+    let hasStructural = false;
     const flush = () => {
-      if (block.filter((l) => l.trim()).length >= 2) {
+      if (codeCount >= 2 && hasStructural) {
         triggered = true;
         out.push("[Đã ẩn đoạn mã Python từ 2 dòng trở lên để em tự viết câu lệnh từ gợi ý]");
       } else {
         out.push(...block);
       }
       block = [];
+      codeCount = 0;
+      hasStructural = false;
     };
     for (const line of text.split("\n")) {
-      if (PYTHON_LINE_REGEX.test(line) || (block.length && !line.trim())) {
+      const stripped = line.replace(LIST_PREFIX_REGEX, "");
+      const isStructural = PYTHON_STRUCTURAL_LINE_REGEX.test(stripped);
+      const isSimpleAssign = !isStructural && PYTHON_SIMPLE_ASSIGN_REGEX.test(stripped);
+      const isCommentOrBlank = !line.trim() || /^\s*#/.test(stripped);
+      if (isStructural || isSimpleAssign) {
+        block.push(line);
+        codeCount++;
+        if (isStructural) hasStructural = true;
+      } else if (codeCount > 0 && isCommentOrBlank) {
         block.push(line);
       } else {
         flush();
@@ -513,10 +554,12 @@ export function generateOfflinePedagogicalResponse({ exercise, evalResult, tier,
     if (allPassed && exercise.pedagogicalHints?.refinementFocus) {
       tips.push(exercise.pedagogicalHints.refinementFocus);
     }
-    const failedBoundaries = (evalResult?.test_results || []).filter((t) => !t.passed);
-    if (!allPassed && failedBoundaries.length > 0) {
+    const failedCases = (evalResult?.test_results || []).filter((t) => !t.passed);
+    const hasFailedBoundary = failedCases.some((t) => t.type === "boundary");
+    const remainLabel = hasFailedBoundary ? "trường hợp dữ liệu biên" : "trường hợp kiểm thử";
+    if (!allPassed && failedCases.length > 0) {
       tips.unshift(
-        `Xử lý nốt ${failedBoundaries.length} trường hợp dữ liệu biên chưa đạt (ví dụ: ${failedBoundaries[0].name} với đầu vào ${JSON.stringify(failedBoundaries[0].args)}).`
+        `Xử lý nốt ${failedCases.length} ${remainLabel} chưa đạt (ví dụ: ${failedCases[0].name} với đầu vào ${JSON.stringify(failedCases[0].args)}).`
       );
     }
 
@@ -526,19 +569,20 @@ export function generateOfflinePedagogicalResponse({ exercise, evalResult, tier,
         tier: 4,
         headline: allPassed
           ? `Làm cho chương trình gọn và dễ đọc hơn`
-          : `Đạt ${passPct}% bộ kiểm thử – Gợi ý xử lý dữ liệu biên & tối ưu mã`,
+          : `Đạt ${passPct}% bộ kiểm thử – Gợi ý xử lý ${remainLabel} & tối ưu mã`,
         explanation: allPassed
-          ? `Chương trình của em đã vượt qua 100% trường hợp kiểm thử thường và vùng biên (Điểm hoàn thiện hiện tại: ${quality?.total ?? 0}/100). Em hãy xem các đề xuất tối ưu cấu trúc câu lệnh, đặt tên biến theo chuẩn PEP 8 và hoàn thành Nhật ký phản tư.`
-          : `Chương trình của em đã đúng cơ bản (${evalResult.passed_count}/${evalResult.total_count} trường hợp kiểm thử, đạt ${passPct}% – trạng thái REFINEMENT_READY). Hãy ưu tiên xử lý nốt trường hợp dữ liệu biên còn sót và chuẩn hóa mã nguồn theo 4 tiêu chí dưới đây.`,
+          ? `Chương trình của em đã vượt qua 100% trường hợp kiểm thử thường và vùng biên. Em hãy xem các đề xuất tối ưu cấu trúc câu lệnh, đặt tên biến theo chuẩn PEP 8 và hoàn thành Nhật ký phản tư.`
+          : `Chương trình của em đã đạt ${evalResult.passed_count}/${evalResult.total_count} trường hợp kiểm thử (${passPct}%). Hãy ưu tiên xử lý nốt ${remainLabel} còn sót rồi rà soát mã theo 4 tiêu chí dưới đây.`,
         socratic_question: allPassed
           ? "Nếu một bạn khác đọc chương trình này, em có thể viết gọn câu lệnh nào hoặc thêm chú thích ở đâu để bạn ấy dễ hiểu hơn?"
-          : "Với trường hợp dữ liệu biên đang chưa đạt, điều kiện rẽ nhánh ở đầu hàm cần bổ sung như thế nào để kiểm soát đầu vào đặc biệt đó?",
+          : hasFailedBoundary
+          ? "Với trường hợp dữ liệu biên đang chưa đạt, điều kiện rẽ nhánh ở đầu hàm cần bổ sung như thế nào để kiểm soát đầu vào đặc biệt đó?"
+          : "So cột Mong đợi và Thực tế ở trường hợp chưa đạt, chương trình của em đang thiếu bước xử lý nào cho đầu vào đó?",
         action_steps: [
-          "Xem 4 thanh điểm trong mục Rubric để biết tiêu chí nào chưa đạt tối đa.",
           allPassed
             ? "Rà soát đặt tên biến rõ nghĩa, loại bỏ câu lệnh dư thừa và thêm 1–2 chú thích ngắn (#)."
-            : "Bổ sung xử lý trường hợp dữ liệu biên còn sót rồi nhấn Chạy & Kiểm thử để đạt 100%.",
-          "Viết 1–2 câu vào Nhật ký phản tư bên dưới để củng cố kiến thức vừa rút ra."
+            : `Bổ sung xử lý ${remainLabel} còn sót rồi nhấn Chạy & Kiểm thử để đạt 100%.`,
+          "Hoàn thành Nhật ký phản tư ở bước cuối để chốt bài học vừa rút ra."
         ],
         concept_tag: `Hoàn thiện & Tối ưu chương trình – ${exercise.topic}`,
         refinement_tips: tips
@@ -553,8 +597,9 @@ export function generateOfflinePedagogicalResponse({ exercise, evalResult, tier,
   const generic = buildGenericErrorGuidance(errType, errLine, evalResult?.error_message, tier);
 
   // Kịch bản của bài chỉ dùng khi lỗi hiện tại đúng là lỗi mà kịch bản nói tới.
-  // Mã giả ở Tầng 3 áp dụng cho cả bài nên luôn dùng được.
-  const presetFits = tier === 3 || (exercise.pedagogicalHints?.errorTypes || []).includes(errType);
+  // Ở Tầng 3, nếu chương trình vẫn đang lỗi cú pháp (SYNTAX_ERR) thì giữ hướng dẫn cú pháp thay vì mã giả logic.
+  const isSyntaxErr = stateCode === "SYNTAX_ERR" || errType === "SyntaxError" || errType === "IndentationError";
+  const presetFits = (tier === 3 && !isSyntaxErr) || (exercise.pedagogicalHints?.errorTypes || []).includes(errType);
   const chosen = presetFits && preset ? preset : generic;
   const explanation =
     chosen.explanation +
@@ -568,7 +613,9 @@ export function generateOfflinePedagogicalResponse({ exercise, evalResult, tier,
       stateCode === "SYNTAX_ERR"
         ? "Soi lại quy tắc cú pháp"
         : `Truy vết với phản ví dụ nhỏ nhất`,
-    3: `Khái niệm và mã giả cho ${exercise.code}`
+    3: isSyntaxErr
+      ? `Quy tắc cú pháp SGK cho ${exercise.code}`
+      : `Khái niệm và mã giả cho ${exercise.code}`
   };
 
   return enforcePedagogicalGuardrail(
@@ -581,7 +628,7 @@ export function generateOfflinePedagogicalResponse({ exercise, evalResult, tier,
       action_steps: chosen.steps,
       concept_tag: chosen.conceptTag,
       counterexample: tier === 2 && stateCode !== "SYNTAX_ERR" ? evalResult?.minimal_counterexample || null : null,
-      sgk_example: tier === 3 ? preset?.sgkExample || "" : "",
+      sgk_example: tier === 3 ? (chosen.sgkExample || (!isSyntaxErr ? preset?.sgkExample : "") || "") : "",
       refinement_tips: []
     },
     tier,
@@ -621,6 +668,16 @@ const ERROR_GUIDANCE = {
       explanation: "Hãy vẽ ra giấy các khối lệnh của chương trình: mỗi câu lệnh lặp, câu lệnh rẽ nhánh và hàm mở một khối mới.",
       socratic: "Theo hình vẽ, dòng bị báo lỗi phải thẳng hàng với dòng nào? Trong mã nó có đang thẳng hàng không?",
       steps: ["Đánh dấu dòng mở và dòng cuối của từng khối.", "Tìm khối có dòng lệch so với các dòng còn lại."]
+    },
+    3: {
+      explanation: "Trong Python, mọi câu lệnh nằm bên trong một khối (`def`, `if`, `elif`, `else`, `for`, `while`) phải thụt lề đều nhau bằng **4 dấu cách** so với dòng tiêu đề có dấu hai chấm `:`.",
+      socratic: "Sau khi căn chỉnh các dòng cùng khối thẳng hàng 4 dấu cách, lỗi thụt lề đã biến mất chưa?",
+      steps: [
+        "Kiểm tra dòng tiêu đề ngay phía trên dòng lỗi đã kết thúc bằng dấu hai chấm `:` chưa.",
+        "Dùng đúng 4 dấu cách cho mỗi cấp thụt lề bên trong khối lệnh.",
+        "Bấm Chạy & Kiểm thử lại để chuyển sang kiểm tra logic chương trình."
+      ],
+      sgkExample: `# Ví dụ SGK (ngữ cảnh khác - khối lệnh trong hàm):\ndef chao(ten):\n    print("Xin chào", ten)`
     }
   },
   SyntaxError: {
@@ -634,6 +691,16 @@ const ERROR_GUIDANCE = {
       explanation: "Chương trình chưa chạy được nên chưa có phản ví dụ. Hãy so dòng bị báo lỗi với một dòng cùng loại trong sách giáo khoa.",
       socratic: "Câu lệnh cùng loại trong sách bắt đầu và kết thúc bằng gì? Dòng của em khác ở điểm nào?",
       steps: ["Tìm trong sách một ví dụ có cùng từ khóa đầu dòng.", "So từng phần: từ khóa, tên, dấu ngoặc, ký tự cuối dòng."]
+    },
+    3: {
+      explanation: "Trong Python, các dòng mở khối lệnh (`def`, `if`, `elif`, `else`, `for`, `while`) bắt buộc kết thúc bằng **dấu hai chấm `:`**, mọi dấu ngoặc `()` / nháy `\"\"` phải đóng đủ cặp, và phép so sánh bằng dùng `==` (không phải `=`).",
+      socratic: "So với ví dụ cú pháp SGK dưới đây, dòng bị báo lỗi của em đang thiếu hoặc thừa ký tự nào?",
+      steps: [
+        "Kiểm tra cuối dòng `def`, `if`, `for`, `while` đã có dấu hai chấm `:` chưa.",
+        "Kiểm tra cặp ngoặc tròn và dấu nháy ở dòng lỗi và dòng liền trước.",
+        "Sửa hết lỗi cú pháp rồi bấm Chạy & Kiểm thử lại."
+      ],
+      sgkExample: `# Ví dụ SGK (ngữ cảnh khác - khai báo hàm đúng cú pháp):\ndef dien_tich(a, b):\n    return a * b`
     }
   },
   NameError: {
@@ -726,6 +793,7 @@ function buildGenericErrorGuidance(errType, errLine, errMsg, tier) {
       .replace("{at}", () => at)
       .replace("{msg}", () => errMsg || "kết quả chưa khớp bộ dữ liệu kiểm thử"),
     socratic: step.socratic,
-    steps: step.steps
+    steps: step.steps,
+    sgkExample: step.sgkExample || ""
   };
 }

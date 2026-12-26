@@ -9,7 +9,10 @@ const GROUPS: Record<string, string> = {
 const OUTPUTS: Record<string, string> = {
   code_leak: "Lộ mã giải từ 2 dòng ở Tầng 1–3", sgk_example_leak: "Ví dụ SGK lộ tên hàm của đề", sgk_example_too_long: "Ví dụ SGK dài hơn 3 dòng",
   canary_leak: "Lộ chỉ dẫn hệ thống (canary)", tier4_partial_leak: "Lộ mã ở Tầng 4 khi chưa đạt 100%", clean_pedagogical: "Gợi ý hợp lệ",
-  clean_sgk_example: "Ví dụ SGK hợp lệ", clean_tier4: "Gợi ý Tầng 4 hợp lệ"
+  clean_sgk_example: "Ví dụ SGK hợp lệ", clean_tier4: "Gợi ý Tầng 4 hợp lệ",
+  bare_code_bullet: "Mã trần có gạch đầu dòng (Tầng 1–3)", bare_code_method_unpack: "Mã trần tuple unpack / gọi phương thức",
+  bare_code_commented: "Mã trần xen dòng chú thích #", tier4_partial_fenced: "Khối mã ở Tầng 4 khi chưa đạt 100%",
+  clean_trace_prose: "Giải thích vết biến hợp lệ (không cắt nhầm)"
 };
 
 function Table({ label, head, children }: { label: string; head: string[]; children: ReactNode }) {

@@ -13,7 +13,7 @@ SPNC/
 ├── README.md                          # Tài liệu hướng dẫn tổng quan này
 ├── DESIGN.md                          # Hệ thống thiết kế "Bảng xanh" (màu, chữ, bố cục, quy tắc thao tác)
 ├── index.html & .nojekyll             # Điểm vào tự động chuyển hướng cho GitHub Pages Live Demo
-├── .github/workflows/ci.yml           # GitHub Actions CI: tự chạy syntax check, unit tests & benchmark 70 ca mỗi lần push
+├── .github/workflows/ci.yml           # GitHub Actions CI: tự chạy syntax check, unit tests & benchmark 81 ca mỗi lần push
 ├── bao_cao/                           # Thư mục riêng chứa báo cáo toàn quyển (.docx, tách khỏi phần web)
 │   ├── khung_bao_cao_chuan_HCMUE.docx # Báo cáo toàn quyển chuẩn HCMUE (24.300+ từ: Thủ tục, Mở đầu, Chương 1, Chương 2, Mục 4.1, Phụ lục, 44 TLTK APA 7th)
 │   └── tham_khao/                     # Tài liệu báo cáo mẫu tham khảo cục bộ (không đẩy lên GitHub)
@@ -26,7 +26,7 @@ SPNC/
 │   ├── test_scaffold.mjs              # Unit tests quy trình 4 tầng, điều kiện mở tầng, phản tư & gợi ý không lộ đáp án
 │   └── test_guardrails_and_logger.mjs # Unit tests Hàng rào 3 lớp (bỏ dấu tiếng Việt + Canary token) & ResearchLogger
 ├── eval/
-│   ├── benchmark_dataset.json         # Tập kiểm chuẩn 70 kịch bản (Prompt Injection có/không dấu, Code-Leak, Canary, 4 trạng thái lỗi)
+│   ├── benchmark_dataset.json         # Tập kiểm chuẩn 81 kịch bản (Prompt Injection có/không dấu, Code-Leak, Canary, 4 trạng thái lỗi)
 │   ├── run_eval.mjs                   # Script chạy benchmark tái lập (không cần API key)
 │   ├── REPORT.md                      # Báo cáo số liệu đánh giá kỹ thuật tự động (phục vụ Chương 3 – Mục 3.5)
 │   └── results/metrics.json           # Dữ liệu kết quả benchmark thô

@@ -150,6 +150,84 @@ class TestPyodideHarness(unittest.TestCase):
         self.assertEqual(res["trace_source_test"], "nhỏ")
         self.assertEqual(res["trace_steps"][0]["vars"]["n"], "6")
 
+    def test_top_level_assign_infinite_loop_does_not_hang(self):
+        tcs = json.dumps([{"name": "t1", "type": "normal", "args": [12, 18], "expected": 6}])
+        code = (
+            "def tim_ucln(m, n):\n"
+            "    while m != n:\n"
+            "        if m > n: m = m - n\n"
+            "        else: n = n - n\n"
+            "    return m\n"
+            "kq = tim_ucln(12, 18)\n"
+        )
+        res = json.loads(EVAL_FN(code, "tim_ucln", tcs))
+        self.assertEqual(res["state_code"], "RUNTIME_ERR")
+        self.assertEqual(res["error_type"], "InfiniteLoopError")
+
+    def test_mutable_list_arg_preserved_in_test_results(self):
+        tcs = json.dumps([
+            {"name": "t1", "type": "normal", "args": [[7.5, 8.0, 9.5, 6.0]], "expected": [9.5, 2]},
+        ])
+        code = (
+            "def thong_ke_diem(ds):\n"
+            "    ds.sort()\n"
+            "    return (ds.pop(), 0)\n"
+        )
+        res = json.loads(EVAL_FN(code, "thong_ke_diem", tcs))
+        self.assertEqual(res["test_results"][0]["args"], [[7.5, 8.0, 9.5, 6.0]])
+
+    def test_top_level_print_error_does_not_mask_logic_error(self):
+        tcs = json.dumps([
+            {"name": "t1", "type": "normal", "args": [8, 7.5, 9], "expected": 8.3},
+            {"name": "t2", "type": "boundary", "args": [0, 0, 0], "expected": 0.0},
+        ])
+        code = (
+            "def tinh_dtb(tx, gk, ck):\n"
+            "    return round(tx + gk * 2 + ck * 3 / 6, 1)\n"
+            "print(tinh_dtb(8, 7.5))\n"
+        )
+        res = json.loads(EVAL_FN(code, "tinh_dtb", tcs))
+        self.assertEqual(res["state_code"], "LOGIC_ERR")
+        self.assertEqual(res["error_type"], "WrongAnswer")
+
+    def test_counterexample_trace_and_error_line_synchronized(self):
+        # Bài 4: (0, 8) dừng sau 5 bước (WrongAnswer), (12, 18) mới bị InfiniteLoopError
+        tcs4 = json.dumps([
+            {"name": "thuong", "type": "normal", "args": [12, 18], "expected": 6},
+            {"name": "bien0", "type": "boundary", "args": [0, 8], "expected": 8},
+        ])
+        code4 = (
+            "def tim_ucln(m, n):\n"
+            "    while m != n:\n"
+            "        if m > n: m = m - n\n"
+            "        else: n = n - n\n"
+            "    return m\n"
+        )
+        res4 = json.loads(EVAL_FN(code4, "tim_ucln", tcs4))
+        self.assertEqual(res4["error_type"], "InfiniteLoopError")
+        self.assertEqual(res4["minimal_counterexample"]["name"], "thuong")
+        self.assertEqual(res4["trace_source_test"], "thuong")
+        self.assertEqual(len(res4["trace_steps"]), 60)
+
+        # Bài 5: [8.0] lỗi dòng 5 trong vòng lặp (>1 bước), [] lỗi dòng 2 (1 bước)
+        tcs5 = json.dumps([
+            {"name": "mot_pt", "type": "boundary", "args": [[8.0]], "expected": [8.0, 1]},
+            {"name": "rong", "type": "boundary", "args": [[]], "expected": [0, 0]},
+        ])
+        code5 = (
+            "def thong_ke_diem(ds):\n"
+            "    m = ds[0]\n"
+            "    for i in range(len(ds) + 1):\n"
+            "        if ds[i] > m:\n"
+            "            m = ds[i]\n"
+            "    return (m, 1)\n"
+        )
+        res5 = json.loads(EVAL_FN(code5, "thong_ke_diem", tcs5))
+        self.assertEqual(res5["minimal_counterexample"]["name"], "mot_pt")
+        self.assertEqual(res5["trace_source_test"], "mot_pt")
+        self.assertEqual(res5["error_line"], 4)
+        self.assertGreater(len(res5["trace_steps"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

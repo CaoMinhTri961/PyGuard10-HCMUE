@@ -141,13 +141,30 @@ export async function requestPedagogicalHint({
   throw new Error("Chế độ AI không hợp lệ.");
 }
 
+const REQUEST_TIMEOUT_MS = 25000;
+
+async function fetchWithTimeout(url, options) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      throw new Error("Quá thời gian chờ phản hồi từ máy chủ AI (25 giây). Kiểm tra mạng rồi thử lại.");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function callGeminiAPI({ apiKey, model, systemPrompt, userPrompt }) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
   )}:generateContent`;
 
   // Key đi trong header, không nằm trong URL, để không lọt vào log của proxy hay lịch sử mạng
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
@@ -172,7 +189,7 @@ async function callGeminiAPI({ apiKey, model, systemPrompt, userPrompt }) {
 
 async function callOpenAICompatibleAPI({ baseUrl, apiKey, model, systemPrompt, userPrompt }) {
   const endpoint = baseUrl.replace(/\/+$/, "") + "/chat/completions";
-  const res = await fetch(endpoint, {
+  const res = await fetchWithTimeout(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -211,7 +228,11 @@ function parseStrictJSON(rawText) {
     // Fallback trích xuất khối {...} nếu model kèm văn bản phụ
     const match = cleaned.match(/\{[\s\S]*\}/);
     if (match) {
-      return JSON.parse(match[0]);
+      try {
+        return JSON.parse(match[0]);
+      } catch {
+        // Bỏ qua JSON lỗi cú pháp để trả về cấu trúc an toàn bên dưới
+      }
     }
     return {
       headline: "Gợi ý từ Trợ lý AI",

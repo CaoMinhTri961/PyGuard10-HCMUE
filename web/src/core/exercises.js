@@ -416,7 +416,7 @@ print("Mẫu:", repr(chuan_hoa_ten("nguyen van an")))
         socratic:
           "Những họ tên nào gây ra lỗi? Chúng khác gì với các họ tên không gây lỗi?",
         steps: [
-          "So đầu vào của các trường hợp Đạt và Sai.",
+          "Xem trường hợp kiểm thử nào báo lỗi IndexError và trường hợp nào chỉ trả về sai kết quả.",
           "Mở Theo dõi biến để xem danh sách `cac_tu` gồm những gì."
         ]
       },

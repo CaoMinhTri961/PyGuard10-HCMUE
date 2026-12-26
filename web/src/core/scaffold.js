@@ -155,6 +155,8 @@ export function nextStep(progress) {
         };
   }
   if (phase === "refine") {
+    const failedTests = (p.evalResult?.test_results || []).filter((t) => !t.passed);
+    const hasBoundaryFail = failedTests.length === 0 || failedTests.some((t) => t.type === "boundary");
     return p.hints[4]
       ? {
           title: "Xử lý nốt trường hợp còn sai",
@@ -162,7 +164,7 @@ export function nextStep(progress) {
           focus: "edit"
         }
       : {
-          title: "Gần xong, còn trường hợp vùng biên",
+          title: hasBoundaryFail ? "Gần xong, còn trường hợp vùng biên" : "Gần xong, còn trường hợp chưa đạt",
           body: "Em đã đạt từ 80% bộ dữ liệu kiểm thử. Mở bước Hoàn thiện để xử lý phần còn lại.",
           focus: "tier4"
         };
@@ -170,9 +172,12 @@ export function nextStep(progress) {
 
   const access = tierAccess(p);
   if (!p.viewedTier1) {
+    const hasTests = (p.evalResult?.test_results || []).length > 0;
     return {
       title: "Tự đọc kết quả trước",
-      body: "Xem thông báo lỗi và bảng kiểm thử ở trên rồi thử sửa. Nếu chưa hiểu, mở gợi ý Hiểu lỗi.",
+      body: hasTests
+        ? "Xem thông báo lỗi và bảng kiểm thử ở trên rồi thử sửa. Nếu chưa hiểu, mở gợi ý Hiểu lỗi."
+        : "Xem thông báo lỗi và dòng được tô màu trên bảng rồi thử sửa. Nếu chưa hiểu, mở gợi ý Hiểu lỗi.",
       focus: "tier1"
     };
   }

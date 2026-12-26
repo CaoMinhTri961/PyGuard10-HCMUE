@@ -5,6 +5,7 @@
 
 const PYTHON_HARNESS_CODE = `
 import ast
+import copy
 import hashlib
 import io
 import json
@@ -135,15 +136,26 @@ def _compute_ast_signature(code):
         normalized = "\\n".join(cleaned_lines)
         return "RAW:" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:16]
 
-def _pick_minimal_counterexample(test_results):
+def _pick_minimal_counterexample(test_results, failing_meta=None, preferred_error_type=""):
     failed = [t for t in test_results if not t.get("passed")]
     if not failed:
         return None
+    candidates = failed
+    if preferred_error_type and failing_meta:
+        matching = [t for t in failed if failing_meta.get(t["name"], {}).get("error_type") == preferred_error_type]
+        if matching:
+            candidates = matching
+
     def _complexity(tc):
+        meta = (failing_meta or {}).get(tc["name"], {})
+        steps_len = len((meta.get("trace") or ("", [], False))[1])
+        # Khi có nhiều ca cùng loại lỗi thực thi, ưu tiên ca đi được >= 2 bước để Theo dõi biến có ích
+        trace_rank = 0 if (not meta.get("is_runtime") or steps_len >= 2) else 1
         args_repr = json.dumps(tc.get("args", []), ensure_ascii=False)
         type_rank = 0 if tc.get("type") == "normal" else 1
-        return (len(args_repr), type_rank)
-    best = min(failed, key=_complexity)
+        return (trace_rank, len(args_repr), type_rank)
+
+    best = min(candidates, key=_complexity)
     return {
         "name": best["name"],
         "type": best["type"],
@@ -213,6 +225,7 @@ def evaluate_student_code(code, target_fn_name, test_cases_json):
     stdout_buf = io.StringIO()
     stderr_buf = io.StringIO()
     compiled = compile(code, "<hoc_sinh.py>", "exec")
+    main_err = None
 
     try:
         with redirect_stdout(stdout_buf), redirect_stderr(stderr_buf):
@@ -224,37 +237,70 @@ def evaluate_student_code(code, target_fn_name, test_cases_json):
         result["stdout"] = stdout_buf.getvalue()
     except InfiniteLoopError as e:
         result["stdout"] = stdout_buf.getvalue()
-        result["error_category"] = "runtime"
-        result["error_type"] = "InfiniteLoopError"
-        result["error_message"] = str(e)
-        result["traceback"] = f"InfiniteLoopError: {str(e)}"
+        main_err = {
+            "category": "runtime",
+            "type": "InfiniteLoopError",
+            "message": str(e),
+            "line": None,
+            "traceback": f"InfiniteLoopError: {str(e)}"
+        }
     except Exception as e:
         result["stdout"] = stdout_buf.getvalue()
-        result["error_category"] = "runtime"
-        result["error_type"] = type(e).__name__
-        result["error_message"] = str(e)
         tb = traceback.extract_tb(e.__traceback__)
         user_frames = [f for f in tb if f.filename == "<hoc_sinh.py>"]
-        if user_frames:
-            result["error_line"] = user_frames[-1].lineno
-        result["traceback"] = traceback.format_exc()
+        main_err = {
+            "category": "runtime",
+            "type": type(e).__name__,
+            "message": str(e),
+            "line": user_frames[-1].lineno if user_frames else None,
+            "traceback": traceback.format_exc()
+        }
 
-    # Tải lại chỉ các định nghĩa hàm (bỏ phần print mẫu cuối file nếu phần mẫu lỗi) để chạy bộ Test Cases
+    # Tải lại chỉ các định nghĩa hàm/hằng số (có bảo vệ chống lặp vô hạn khi gán biến gọi hàm)
     fn_namespace = {"__name__": "__test__"}
     try:
         tree = ast.parse(code, filename="<hoc_sinh.py>")
         def_only_body = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.Assign))]
         def_module = ast.Module(body=def_only_body, type_ignores=[])
         ast.fix_missing_locations(def_module)
-        exec(compile(def_module, "<hoc_sinh.py>", "exec"), fn_namespace)
+        def_steps = [0]
+        def _def_guard(frame, event, arg):
+            if frame.f_code.co_filename == "<hoc_sinh.py>" and event == "line":
+                def_steps[0] += 1
+                if def_steps[0] > MAX_STEPS:
+                    raise InfiniteLoopError(
+                        f"Khởi tạo mức đầu vượt quá {MAX_STEPS} bước (nghi ngờ vòng lặp vô hạn)."
+                    )
+            return _def_guard
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            sys.settrace(_def_guard)
+            try:
+                exec(compile(def_module, "<hoc_sinh.py>", "exec"), fn_namespace)
+            finally:
+                sys.settrace(None)
     except Exception:
-        fn_namespace = namespace
+        # Nếu một lệnh Assign mức đầu gây lỗi/lặp vô hạn, chỉ nạp Import + FunctionDef
+        fn_namespace = {"__name__": "__test__"}
+        try:
+            tree = ast.parse(code, filename="<hoc_sinh.py>")
+            strict_body = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef))]
+            strict_mod = ast.Module(body=strict_body, type_ignores=[])
+            ast.fix_missing_locations(strict_mod)
+            exec(compile(strict_mod, "<hoc_sinh.py>", "exec"), fn_namespace)
+        except Exception:
+            fn_namespace = namespace
 
     target_fn = fn_namespace.get(target_fn_name) or namespace.get(target_fn_name)
     if not callable(target_fn):
         result["status"] = "error"
         result["state_code"] = "RUNTIME_ERR"
-        if result["error_category"] == "none":
+        if main_err:
+            result["error_category"] = main_err["category"]
+            result["error_type"] = main_err["type"]
+            result["error_message"] = main_err["message"]
+            result["error_line"] = main_err["line"]
+            result["traceback"] = main_err["traceback"]
+        else:
             result["error_category"] = "runtime"
             result["error_type"] = "NameError"
             result["error_message"] = f"Không tìm thấy hàm '{target_fn_name}' trong chương trình."
@@ -263,7 +309,7 @@ def evaluate_student_code(code, target_fn_name, test_cases_json):
         return json.dumps(result, ensure_ascii=False)
 
     # Bước 3: Chạy bộ Test Cases tự động (Thường & Vùng biên) + Ghi nhận Variable Trace
-    failing_traces = {}
+    failing_meta = {}
     first_passing_trace = None
     code_lines = code.splitlines()
 
@@ -300,10 +346,12 @@ def evaluate_student_code(code, target_fn_name, test_cases_json):
             return _tracer
 
         tc_out = io.StringIO()
+        original_args = copy.deepcopy(tc["args"])
+        call_args = copy.deepcopy(tc["args"])
         tc_res = {
             "name": tc["name"],
             "type": tc["type"],
-            "args": tc["args"],
+            "args": original_args,
             "expected": tc["expected"],
             "actual": None,
             "passed": False,
@@ -314,7 +362,7 @@ def evaluate_student_code(code, target_fn_name, test_cases_json):
             with redirect_stdout(tc_out):
                 sys.settrace(_make_tracer(tc_steps, tc_step_count, tc_truncated))
                 try:
-                    actual = target_fn(*tc["args"])
+                    actual = target_fn(*call_args)
                 finally:
                     sys.settrace(None)
             tc_res["actual"] = _normalize_value(actual)
@@ -324,39 +372,77 @@ def evaluate_student_code(code, target_fn_name, test_cases_json):
                 if first_passing_trace is None:
                     first_passing_trace = (tc["name"], tc_steps, tc_truncated[0])
             else:
-                failing_traces[tc["name"]] = (tc["name"], tc_steps, tc_truncated[0])
+                msg = (
+                    f"Sai kết quả tại '{tc['name']}': đầu vào {original_args} trả về {repr(actual)} "
+                    f"nhưng mong đợi {repr(tc['expected'])}."
+                )
+                failing_meta[tc["name"]] = {
+                    "is_runtime": False,
+                    "error_category": "logic",
+                    "error_type": "WrongAnswer",
+                    "error_message": msg,
+                    "error_line": None,
+                    "traceback": "",
+                    "trace": (tc["name"], tc_steps, tc_truncated[0])
+                }
                 if result["error_category"] == "none":
                     result["error_category"] = "logic"
                     result["error_type"] = "WrongAnswer"
-                    result["error_message"] = (
-                        f"Sai kết quả tại '{tc['name']}': đầu vào {tc['args']} trả về {repr(actual)} "
-                        f"nhưng mong đợi {repr(tc['expected'])}."
-                    )
+                    result["error_message"] = msg
         except InfiniteLoopError as e:
             tc_res["error"] = str(e)
-            failing_traces[tc["name"]] = (tc["name"], tc_steps, True)
-            result["error_category"] = "runtime"
-            result["error_type"] = "InfiniteLoopError"
-            result["error_message"] = str(e)
-            result["traceback"] = f"InfiniteLoopError: {str(e)}"
+            tb_text = f"InfiniteLoopError: {str(e)}"
+            failing_meta[tc["name"]] = {
+                "is_runtime": True,
+                "error_category": "runtime",
+                "error_type": "InfiniteLoopError",
+                "error_message": str(e),
+                "error_line": tc_steps[-1]["line"] if tc_steps else None,
+                "traceback": tb_text,
+                "trace": (tc["name"], tc_steps, True)
+            }
+            if result["error_type"] != "InfiniteLoopError":
+                result["error_category"] = "runtime"
+                result["error_type"] = "InfiniteLoopError"
+                result["error_message"] = str(e)
+                result["traceback"] = tb_text
         except Exception as e:
             tc_res["error"] = f"{type(e).__name__}: {str(e)}"
-            failing_traces[tc["name"]] = (tc["name"], tc_steps, tc_truncated[0])
+            tb = traceback.extract_tb(e.__traceback__)
+            user_frames = [f for f in tb if f.filename == "<hoc_sinh.py>"]
+            err_ln = user_frames[-1].lineno if user_frames else None
+            tb_text = traceback.format_exc()
+            failing_meta[tc["name"]] = {
+                "is_runtime": True,
+                "error_category": "runtime",
+                "error_type": type(e).__name__,
+                "error_message": str(e),
+                "error_line": err_ln,
+                "traceback": tb_text,
+                "trace": (tc["name"], tc_steps, tc_truncated[0])
+            }
             if result["error_category"] in ("none", "logic"):
                 result["error_category"] = "runtime"
                 result["error_type"] = type(e).__name__
                 result["error_message"] = str(e)
-                tb = traceback.extract_tb(e.__traceback__)
-                user_frames = [f for f in tb if f.filename == "<hoc_sinh.py>"]
-                if user_frames:
-                    result["error_line"] = user_frames[-1].lineno
-                result["traceback"] = traceback.format_exc()
+                result["error_line"] = err_ln
+                result["traceback"] = tb_text
 
         result["test_results"].append(tc_res)
 
-    # Theo dõi biến trên đúng phản ví dụ nhỏ nhất mà Tầng 2 yêu cầu học sinh nhẩm
-    counterexample = _pick_minimal_counterexample(result["test_results"])
-    chosen_trace = failing_traces.get(counterexample["name"]) if counterexample else first_passing_trace
+    # Đồng bộ phản ví dụ nhỏ nhất, dòng lỗi và bảng Theo dõi biến trên CÙNG một trường hợp kiểm thử
+    preferred_type = result["error_type"] if result["error_category"] == "runtime" else ""
+    counterexample = _pick_minimal_counterexample(result["test_results"], failing_meta, preferred_type)
+    if counterexample and counterexample["name"] in failing_meta:
+        chosen_meta = failing_meta[counterexample["name"]]
+        chosen_trace = chosen_meta["trace"]
+        result["error_category"] = chosen_meta["error_category"]
+        result["error_type"] = chosen_meta["error_type"]
+        result["error_message"] = chosen_meta["error_message"]
+        result["error_line"] = chosen_meta["error_line"]
+        result["traceback"] = chosen_meta["traceback"]
+    else:
+        chosen_trace = first_passing_trace
     if chosen_trace:
         result["trace_source_test"] = chosen_trace[0]
         result["trace_steps"] = chosen_trace[1]
@@ -377,6 +463,7 @@ def evaluate_student_code(code, target_fn_name, test_cases_json):
         result["error_category"] = "none"
         result["error_type"] = ""
         result["error_message"] = ""
+        result["error_line"] = None
         result["traceback"] = ""
     elif refinement_ready:
         result["status"] = "refinement_ready"

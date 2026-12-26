@@ -2,9 +2,9 @@ import { Check, X } from "lucide-react";
 import type { EvalResult, TestCase, TestResult } from "../../session/types";
 
 export const showArgs = (args: unknown[]) => args.map((a) => JSON.stringify(a)).join(", ");
-const cleanName = (name: string) => name.replace(/^Test (thường|vùng biên|biên)\s*\d*:\s*/i, "");
 
 export function TestTable({ rows }: { rows: (TestCase | TestResult)[] }) {
+  if (!rows.length) return null;
   const ran = "passed" in rows[0];
   return (
     <div className="scroll-x" tabIndex={0} role="group" aria-label="Bảng kiểm thử">
@@ -14,8 +14,11 @@ export function TestTable({ rows }: { rows: (TestCase | TestResult)[] }) {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.name} title={cleanName(r.name)}>
-              <td><code>{showArgs(r.args)}</code></td>
+            <tr key={r.name} title={r.name}>
+              <td>
+                <code>{showArgs(r.args)}</code>
+                {r.type === "boundary" && <span className="badge-bound">Vùng biên</span>}
+              </td>
               <td><code>{JSON.stringify(r.expected)}</code></td>
               {"passed" in r && (
                 <>
@@ -55,7 +58,7 @@ export function Result({ result: r, stale }: { result: EvalResult; stale: boolea
       {stale && <p className="small">Em đã sửa mã sau lần chạy này. Chạy lại để cập nhật.</p>}
 
       {rows.length > 0 && (
-        <details key={r.ast_signature} open={!r.traceback && !r.all_passed}>
+        <details key={r.ast_signature} open={!r.all_passed}>
           <summary>Bảng kiểm thử</summary>
           <TestTable rows={rows} />
         </details>
