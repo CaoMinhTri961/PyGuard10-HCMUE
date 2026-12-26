@@ -23,11 +23,12 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Check JavaScript syntax
+      - name: Check JavaScript and Python harness syntax
         run: |
           for f in web/src/core/*.js eval/*.mjs tests/*.mjs; do
             node --check "$f"
           done
+          python3 -m py_compile web/src/core/harness.py
 
       - name: Type-check and build the web app, compare with the committed build
         working-directory: web
@@ -42,5 +43,5 @@ jobs:
       - name: Run JavaScript unit tests (scaffold, guardrails, logger)
         run: node --test tests/*.mjs
 
-      - name: Run technical evaluation benchmark (70 cases)
+      - name: Run technical evaluation benchmark (81 cases)
         run: node eval/run_eval.mjs --check

@@ -226,6 +226,22 @@ test("ResearchLogger computes max_tier_used, avgMaxTier, and tracks socratic/inj
   assert.equal(stats.avgMaxTier, 2);
   assert.equal(stats.injectionBlocks, 1);
   assert.equal(stats.socraticAnswers, 1);
+
+  // Blocked Layer 2 attempt (hintTier=0) must NOT inflate totalHints
+  logger.setStudyGroup("CG");
+  const blockedEvt = logger.logEvent({
+    exerciseId: "ex03",
+    eventType: "REQUEST_HINT",
+    hintTier: 0,
+    injectionBlocked: true,
+    guardrailTriggered: true
+  });
+  assert.equal(blockedEvt.study_group, "CG");
+  assert.ok(blockedEvt.session_id.startsWith("S"));
+  const statsAfterBlock = logger.getSummaryStats();
+  assert.equal(statsAfterBlock.totalHints, 3);
+  assert.equal(statsAfterBlock.injectionBlocks, 2);
+  assert.ok(logger.getAllStudentIds().includes(logger.getStudentId()));
 });
 
 test("Layer 3 bare-code detection catches obfuscated leaks without false-positiving on variable traces", () => {

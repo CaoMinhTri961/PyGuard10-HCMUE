@@ -4,12 +4,13 @@ import { EXERCISES, selectExercise, useSession } from "../../session/store";
 
 /** Sáu bài thu gọn thành số; chỉ bài đang làm hiện tên. */
 export function LessonNav() {
-  const { exerciseId, progress } = useSession();
+  const { exerciseId, studyGroup, progress } = useSession();
   return (
     <nav className="lessons" aria-label="Bài tập">
       <ol>
         {EXERCISES.map((ex, i) => {
-          const phase = currentPhase(progress[ex.id]);
+          const rawPhase = currentPhase(progress[ex.id]);
+          const phase = studyGroup === "TEST" && progress[ex.id].evalResult?.all_passed ? "done" : rawPhase;
           const status = phase === "done" ? "hoàn thành" : phase === "reflect" ? "còn nhật ký phản tư" : phase === "run" ? "chưa chạy" : "đang sửa";
           const current = ex.id === exerciseId;
           return (

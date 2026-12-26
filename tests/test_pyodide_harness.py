@@ -4,14 +4,11 @@ import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-RUNNER_JS = ROOT / "web" / "src" / "core" / "pyodide-runner.js"
+HARNESS_PY = ROOT / "web" / "src" / "core" / "harness.py"
 
 
 def load_harness():
-    src = RUNNER_JS.read_text(encoding="utf-8")
-    m = re.search(r"const PYTHON_HARNESS_CODE = `(.*?)\n`;", src, re.S)
-    assert m, "PYTHON_HARNESS_CODE not found in pyodide-runner.js"
-    harness_code = m.group(1).replace("\\n", "\n")
+    harness_code = HARNESS_PY.read_text(encoding="utf-8")
     ns = {}
     exec(harness_code, ns)
     return ns
@@ -254,6 +251,14 @@ class TestPyodideHarness(unittest.TestCase):
         self.assertEqual(res5["trace_source_test"], "mot_pt")
         self.assertEqual(res5["error_line"], 4)
         self.assertGreater(len(res5["trace_steps"]), 1)
+
+    def test_input_call_returns_friendly_vietnamese_error(self):
+        tcs = json.dumps([{"name": "t1", "type": "normal", "args": [5], "expected": 6}])
+        code = "def tong_so_chan(n):\n    x = int(input('Nhap n: '))\n    return x\n"
+        res = json.loads(EVAL_FN(code, "tong_so_chan", tcs))
+        self.assertEqual(res["state_code"], "RUNTIME_ERR")
+        self.assertEqual(res["error_type"], "RuntimeError")
+        self.assertIn("tham số của hàm 'tong_so_chan'", res["error_message"])
 
 
 if __name__ == "__main__":

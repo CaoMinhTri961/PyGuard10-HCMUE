@@ -9,12 +9,25 @@ import { loadAISettings, requestPedagogicalHint, saveAISettings } from "../core/
 import { ResearchLogger } from "../core/logger.js";
 import { PyodideRunner } from "../core/pyodide-runner.js";
 import { createProgress, currentPhase, recordHint, recordRun, recordSocraticAnswer } from "../core/scaffold.js";
-import type { AISettings, EvalResult, Exercise, HintResponse, Progress, SessionState, Tier } from "./types";
+import type { AISettings, EvalResult, Exercise, HintResponse, Progress, SessionState, StudyGroup, Tier } from "./types";
 
 export const EXERCISES = RAW_EXERCISES as unknown as Exercise[];
 export const logger = new ResearchLogger();
 const runner = new PyodideRunner();
 const PROGRESS_KEY = "pyguard10_progress_v1:";
+
+function readStudyGroup(): StudyGroup {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("group")?.trim().toUpperCase();
+    if (raw === "CG" || raw === "TEST") return raw;
+  } catch {
+    // Mặc định nhóm thực nghiệm EG
+  }
+  return "EG";
+}
+
+const initialStudyGroup = readStudyGroup();
+logger.setStudyGroup(initialStudyGroup);
 
 function loadProgress(studentId: string): Record<string, Progress> {
   let saved: Record<string, Progress> = {};
@@ -28,14 +41,19 @@ function loadProgress(studentId: string): Record<string, Progress> {
   );
 }
 
-function firstUnfinished(progress: Record<string, Progress>) {
-  return (EXERCISES.find((ex) => currentPhase(progress[ex.id]) !== "done") ?? EXERCISES[0]).id;
+function firstUnfinished(progress: Record<string, Progress>, group: StudyGroup) {
+  return (
+    EXERCISES.find((ex) =>
+      group === "TEST" ? !progress[ex.id].evalResult?.all_passed : currentPhase(progress[ex.id]) !== "done"
+    ) ?? EXERCISES[0]
+  ).id;
 }
 
 const initialProgress = loadProgress(logger.getStudentId());
 let state: SessionState = {
   studentId: logger.getStudentId(),
-  exerciseId: firstUnfinished(initialProgress),
+  studyGroup: initialStudyGroup,
+  exerciseId: firstUnfinished(initialProgress, initialStudyGroup),
   progress: initialProgress,
   python: { status: "loading", message: "" },
   running: false,
@@ -58,12 +76,24 @@ const subscribe = (l: () => void) => {
 };
 export const useSession = () => useSyncExternalStore(subscribe, () => state);
 
-function persist() {
+let persistTimer = 0;
+function persistNow() {
+  clearTimeout(persistTimer);
+  persistTimer = 0;
   try {
     localStorage.setItem(PROGRESS_KEY + state.studentId, JSON.stringify(state.progress));
   } catch (e) {
     console.warn("Không lưu được tiến trình:", e);
   }
+}
+
+function persistDebounced() {
+  clearTimeout(persistTimer);
+  persistTimer = window.setTimeout(persistNow, 350);
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeunload", persistNow);
 }
 
 /**
@@ -75,7 +105,7 @@ function updateProgress<T>(exerciseId: string, change: (draft: Progress) => T): 
   const draft: Progress = { ...old, seenSigs: [...old.seenSigs], hints: { ...old.hints }, reflections: [...old.reflections] };
   const result = change(draft);
   set({ progress: { ...state.progress, [exerciseId]: draft }, logVersion: state.logVersion + 1 });
-  persist();
+  persistNow();
   return result;
 }
 
@@ -95,15 +125,23 @@ const resultFields = (r: EvalResult | null) => ({
   qualityScore: r?.quality?.total ?? 0
 });
 
+let pythonBooted = false;
 export async function startPython() {
+  if (pythonBooted) return;
+  pythonBooted = true;
+  if (document.readyState !== "complete") {
+    await new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true }));
+  }
   try {
     await runner.init((status: SessionState["python"]["status"], message: string) => set({ python: { status, message } }));
   } catch (e) {
+    pythonBooted = false;
     set({ python: { status: "error", message: (e as Error).message } });
   }
 }
 
 export function selectExercise(id: string) {
+  persistNow();
   logger.markExerciseOpened(id);
   set({ exerciseId: id, notice: null, pendingTier: null });
 }
@@ -112,7 +150,7 @@ export function editCode(code: string) {
   const id = state.exerciseId;
   if (state.progress[id].code === code) return;
   set({ progress: { ...state.progress, [id]: { ...state.progress[id], code } } });
-  persist();
+  persistDebounced();
 }
 
 export async function runCode() {
@@ -138,7 +176,7 @@ export async function runCode() {
 }
 
 export async function requestHint(tier: Tier, question: string) {
-  if (state.pendingTier) return;
+  if (state.pendingTier || state.studyGroup !== "EG") return;
   const exercise = EXERCISES.find((e) => e.id === state.exerciseId)!;
   const { evalResult, lastRunCode, socraticAnswer } = state.progress[exercise.id];
   const studentQuestion = question.trim();
@@ -225,10 +263,11 @@ export function logTraceView() {
 }
 
 export function changeStudent(id: string) {
+  persistNow();
   logger.setStudentId(id);
   const studentId = logger.getStudentId();
   const progress = loadProgress(studentId);
-  const exerciseId = firstUnfinished(progress);
+  const exerciseId = firstUnfinished(progress, state.studyGroup);
   logger.markExerciseOpened(exerciseId);
   set({ studentId, progress, exerciseId, notice: null, pendingTier: null });
 }
@@ -241,7 +280,7 @@ export function clearResearchData() {
     Object.entries(state.progress).map(([id, p]) => [id, createProgress(p.code as never) as unknown as Progress])
   );
   set({ progress, notice: null, logVersion: state.logVersion + 1 });
-  persist();
+  persistNow();
 }
 
 export function updateSettings(settings: AISettings) {

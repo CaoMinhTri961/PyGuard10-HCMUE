@@ -159,6 +159,8 @@ Mọi sự kiện của học sinh được lưu tự động và cho phép **Xu
 | Tên cột CSV | Kiểu dữ liệu | Ý nghĩa phân tích khoa học (RQ2 & RQ3) |
 | :--- | :---: | :--- |
 | `timestamp` | ISO-8601 | Thời điểm phát sinh sự kiện |
+| `session_id` | String | Mã phiên học duy nhất của trình duyệt/ca học |
+| `study_group` | Enum | `EG` (Nhóm thực nghiệm) \| `CG` (Nhóm đối chứng) \| `TEST` (Pre/Post-test tắt AI) |
 | `student_id` | String | Mã học sinh ẩn danh (VD: `HS_10A1_01`) đảm bảo đạo đức nghiên cứu |
 | `exercise_id` | String | Mã bài tập Tin học 10 (`ex01` .. `ex06`) |
 | `event_type` | Enum | `RUN_CODE` \| `REQUEST_HINT` \| `SOCRATIC_ANSWER` \| `VIEW_TRACE` \| `SAVE_REFLECTION` \| `SOLVED` |

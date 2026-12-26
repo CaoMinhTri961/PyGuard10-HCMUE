@@ -1,7 +1,7 @@
 import { Check, Lock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { nextStep, tierAccess } from "../../core/scaffold.js";
-import { EXERCISES, selectExercise } from "../../session/store";
+import { EXERCISES, selectExercise, useSession } from "../../session/store";
 import type { Exercise, Progress, Tier } from "../../session/types";
 import { Button, moveTabFocus } from "../../ui";
 import { Reflection } from "./Reflection";
@@ -30,6 +30,7 @@ function stepFor(progress: Progress): Step {
 interface Props { exercise: Exercise; progress: Progress; stale: boolean; onTrace: (() => void) | null }
 
 export function Coach({ exercise, progress, stale, onTrace }: Props) {
+  const { studyGroup } = useSession();
   const recommended = stepFor(progress);
   const [step, setStep] = useState<Step>(recommended);
   // Chỉ tự chuyển bước sau một lần chạy mới. Gợi ý vừa mở phải ở yên cho học sinh đọc.
@@ -37,6 +38,7 @@ export function Coach({ exercise, progress, stale, onTrace }: Props) {
 
   const next = nextStep(progress) as { title: string; body: string; focus: string };
   const result = progress.evalResult;
+  const nextExercise = EXERCISES[EXERCISES.indexOf(exercise) + 1];
 
   if (!result) {
     return (
@@ -49,7 +51,68 @@ export function Coach({ exercise, progress, stale, onTrace }: Props) {
           <h3>Chương trình đúng sẽ cho kết quả</h3>
           <TestTable rows={exercise.testCases} />
         </section>
-        <p className="muted">Nếu chưa tự tìm ra lỗi, em sẽ có các gợi ý mở dần từng bước. Gợi ý không đưa sẵn đáp án.</p>
+        {studyGroup === "EG" ? (
+          <p className="muted">Nếu chưa tự tìm ra lỗi, em sẽ có các gợi ý mở dần từng bước. Gợi ý không đưa sẵn đáp án.</p>
+        ) : studyGroup === "CG" ? (
+          <p className="muted">Chế độ nhóm đối chứng: em tự đọc lỗi Python, bảng kiểm thử và Theo dõi biến để sửa bài.</p>
+        ) : (
+          <p className="muted">Chế độ kiểm tra độc lập (tắt trợ lý AI và gợi ý). Em tự sửa bài và kiểm thử kết quả.</p>
+        )}
+      </>
+    );
+  }
+
+  // Chế độ Pre/Post-test (tắt hoàn toàn AI, gợi ý và phản tư)
+  if (studyGroup === "TEST") {
+    return (
+      <>
+        <Result result={result} stale={stale} />
+        <div className="next" aria-live="polite">
+          <h2>{result.all_passed ? "Em đã vượt qua mọi kiểm thử" : "Tự đọc lỗi và sửa chương trình"}</h2>
+          <p>
+            {result.all_passed
+              ? "Bài làm của em đã đạt 100% bộ dữ liệu kiểm thử trong phiên kiểm tra độc lập."
+              : "Đang ở chế độ kiểm tra độc lập (tắt trợ lý AI). Quan sát thông báo lỗi và bảng kiểm thử ở trên rồi tự chỉnh sửa."}
+          </p>
+          {result.all_passed && nextExercise && (
+            <Button variant="primary" onClick={() => selectExercise(nextExercise.id)}>Sang {nextExercise.code}: {nextExercise.shortTitle}</Button>
+          )}
+        </div>
+      </>
+    );
+  }
+
+  // Chế độ Nhóm đối chứng CG (không có 4 tầng AI, chỉ giữ kiểm thử + theo dõi biến + phản tư)
+  if (studyGroup === "CG") {
+    const reflectOpen = result.refinement_unlocked || progress.reflections.length > 0;
+    const done = result.all_passed && progress.reflections.length > 0;
+    return (
+      <>
+        <Result result={result} stale={stale} />
+        <div className="next" aria-live="polite">
+          <h2>
+            {done
+              ? "Em đã hoàn thành bài này"
+              : result.all_passed
+              ? "Đúng hết rồi, hãy viết nhật ký phản tư"
+              : "Tự phân tích lỗi và chỉnh sửa"}
+          </h2>
+          <p>
+            {done
+              ? "Chương trình đạt mọi trường hợp kiểm thử và em đã ghi lại bài học."
+              : result.all_passed
+              ? "Ghi lại nguyên nhân lỗi và cách phòng tránh ở bên dưới để hoàn thành bài."
+              : "Đang ở chế độ nhóm đối chứng (không bật trợ lý AI). Em dùng thông báo Python, bảng kiểm thử và Theo dõi biến để tự sửa."}
+          </p>
+          {done && nextExercise && (
+            <Button variant="primary" onClick={() => selectExercise(nextExercise.id)}>Sang {nextExercise.code}: {nextExercise.shortTitle}</Button>
+          )}
+        </div>
+        <section className="support">
+          <div className="panel">
+            <Reflection progress={progress} open={reflectOpen} />
+          </div>
+        </section>
       </>
     );
   }
@@ -57,7 +120,6 @@ export function Coach({ exercise, progress, stale, onTrace }: Props) {
   const access = tierAccess(progress) as Record<Tier, { open: boolean; requirements: { label: string; met: boolean }[] }>;
   const isOpen = (s: Step) => (s === 5 ? result.refinement_unlocked || progress.reflections.length > 0 : access[s].open || Boolean(progress.hints[s]));
   const isDone = (s: Step) => (s === 5 ? progress.reflections.length > 0 : Boolean(progress.hints[s]));
-  const nextExercise = EXERCISES[EXERCISES.indexOf(exercise) + 1];
 
   return (
     <>

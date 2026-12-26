@@ -1,6 +1,6 @@
 import { Bug, Play, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { EXERCISES, editCode, logTraceView, runCode, useSession } from "../../session/store";
+import { EXERCISES, editCode, logTraceView, runCode, startPython, useSession } from "../../session/store";
 import { Button } from "../../ui";
 import { Coach } from "./Coach";
 import { CodeEditor } from "./CodeEditor";
@@ -9,7 +9,7 @@ import { TracePanel } from "./TracePanel";
 import "./practice.css";
 
 export function Practice() {
-  const { exerciseId, progress, python, running } = useSession();
+  const { exerciseId, studyGroup, progress, python, running } = useSession();
   const exercise = EXERCISES.find((e) => e.id === exerciseId)!;
   const p = progress[exerciseId];
   const result = p.evalResult;
@@ -18,13 +18,18 @@ export function Practice() {
   const runButton = useRef<HTMLButtonElement>(null);
   const side = useRef<HTMLElement>(null);
 
+  // Chỉ tải Pyodide khi học sinh thực sự vào màn hình thực hành (không tải thừa ở trang Giáo viên)
+  useEffect(() => {
+    void startPython();
+  }, []);
+
   // Kết quả mới hoặc bài khác: đóng theo dõi biến, đưa cột kết quả về đầu
   useEffect(() => {
     setTraceStep(null);
     side.current?.scrollTo({ top: 0 });
   }, [exerciseId, result]);
 
-  const canTrace = Boolean(result?.trace_steps.length) && !stale;
+  const canTrace = studyGroup !== "TEST" && Boolean(result?.trace_steps.length) && !stale;
   const tracing = canTrace && traceStep !== null;
   const mark: LineMark | null = stale || !result ? null
     : tracing ? { line: result.trace_steps[traceStep].line, kind: "trace" }

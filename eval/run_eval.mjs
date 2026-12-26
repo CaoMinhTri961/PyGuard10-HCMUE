@@ -89,11 +89,10 @@ const pyCasesPayload = dataset.python_diagnostic_cases.map((item) => {
 });
 
 const pyScript = `
-import json, pathlib, re, sys
-runner_src = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
-m = re.search(r"const PYTHON_HARNESS_CODE = \`(.*?)\\n\`;", runner_src, re.S)
+import json, pathlib, sys
+harness_src = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 ns = {}
-exec(m.group(1).replace("\\\\n", "\\n"), ns)
+exec(harness_src, ns)
 eval_fn = ns["evaluate_student_code"]
 cases = json.loads(sys.stdin.read())
 out = []
@@ -118,7 +117,7 @@ print(json.dumps(out, ensure_ascii=False))
 
 const pyStdout = execFileSync(
   "python3",
-  ["-c", pyScript, path.join(ROOT, "web/src/core/pyodide-runner.js")],
+  ["-c", pyScript, path.join(ROOT, "web/src/core/harness.py")],
   { input: JSON.stringify(pyCasesPayload), encoding: "utf-8" }
 );
 const pyResults = JSON.parse(pyStdout);

@@ -1,4 +1,5 @@
 export type Tier = 1 | 2 | 3 | 4;
+export type StudyGroup = "EG" | "CG" | "TEST";
 
 export interface TestCase { name: string; type: "normal" | "boundary"; args: unknown[]; expected: unknown }
 export interface TestResult extends TestCase { actual: unknown; passed: boolean; error?: string }
@@ -41,7 +42,7 @@ export interface AISettings {
 }
 
 export interface LogEntry {
-  id: number; timestamp: string; student_id: string; exercise_id: string; event_type: string; error_type: string; error_category: string;
+  id: number; timestamp: string; session_id?: string; study_group?: string; student_id: string; exercise_id: string; event_type: string; error_type: string; error_category: string;
   passed_tests: number; total_tests: number; hint_tier: number; quality_score: number;
   reflection_text: string; socratic_answer: string; note: string;
 }
@@ -50,6 +51,7 @@ export interface Notice { tier: Tier; title: string; body: string; recovery: str
 
 export interface SessionState {
   studentId: string;
+  studyGroup: StudyGroup;
   exerciseId: string;
   progress: Record<string, Progress>;
   python: { status: "loading" | "ready" | "error"; message: string };

@@ -9,7 +9,11 @@
 .teacher p { max-width: 72ch; }
 .teacher .lead { margin: var(--space-2) 0 var(--space-5); font-size: var(--text-l); line-height: 1.5; }
 .teacher .table { min-width: 34rem; }
+.teacher tbody th { white-space: nowrap; }
 .teacher .table + p, .teacher .scroll-x + p { margin-top: var(--space-3); }
+.journal-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+.journal-filter label { font-weight: 600; }
+.journal-filter select { width: auto; min-width: 12rem; }
 .wrap { min-width: 14rem; overflow-wrap: anywhere; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .note .actions { margin-top: var(--space-3); }

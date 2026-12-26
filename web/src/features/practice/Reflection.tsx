@@ -25,7 +25,7 @@ export function Reflection({ progress, open }: { progress: Progress; open: boole
   return (
     <div className="stack">
       <h3>Nhật ký phản tư</h3>
-      {progress.reflections.map((r) => <blockquote key={r} className="note">{r.split(" | ").map((line) => <p key={line}>{line}</p>)}</blockquote>)}
+      {progress.reflections.map((r, idx) => <blockquote key={`${idx}-${r.slice(0, 24)}`} className="note">{r.split(" | ").map((line, li) => <p key={`${li}-${line.slice(0, 20)}`}>{line}</p>)}</blockquote>)}
       {writing ? (
         <form
           className="stack"

@@ -44,12 +44,19 @@ The flow is:
 2. **Hint** (`requestHint`): `requestPedagogicalHint` in `llm-client.js` scans the question for injection, then uses the offline engine (default, no key), Gemini, or an OpenAI-compatible API.
 3. **Log**: `logger.js` stores every event in `localStorage` and exports CSV/JSON as the thesis's experimental data. The log fields are specified in `docs/Kien_Truc_He_Thong.md` section 6.
 
-### Python harness inside a JS string
+### Python harness (`web/src/core/harness.py`)
 
-All grading logic is Python inside the `PYTHON_HARNESS_CODE` template literal in `pyodide-runner.js`. `tests/test_pyodide_harness.py` and `eval/run_eval.mjs` both extract it with the same regex and `exec` it under system CPython. So:
+All grading logic lives in a standalone Python module at `web/src/core/harness.py`:
+- `pyodide-runner.js` imports it as a raw string via Vite (`import PYTHON_HARNESS_CODE from "./harness.py?raw"`).
+- `tests/test_pyodide_harness.py` and `eval/run_eval.mjs` read `web/src/core/harness.py` directly under system CPython — no template-literal escaping hacks needed.
+- `input()` is overridden inside the harness to raise a friendly Vietnamese `RuntimeError` reminding Grade 10 students that inputs arrive via function parameters.
 
-- Keep the constant's name and its closing form (newline, then `` `; ``).
-- Write `\\n` for a Python `\n`. Avoid backticks, `${` and other escapes: the extractors do not process JS escapes the way the browser does. Their handling of `\\n` is itself inexact (it becomes a line continuation, so `"\\n".join(...)` joins with an empty string in tests), so check newline-sensitive changes in the browser too.
+### Study modes (`?group=EG|CG|TEST`)
+
+- `?group=EG` (default): Experimental group with 4-tier AI scaffolding and structured reflection.
+- `?group=CG`: Control group with Python tests, Variable Trace, and reflection only (AI tiers hidden).
+- `?group=TEST`: Independent Pre/Post-test mode (AI tiers, Variable Trace, and reflection disabled).
+- Both `study_group` and `session_id` are recorded on every logged event in `logger.js`.
 
 ### Tiers and states
 

@@ -39,7 +39,8 @@ SPNC/
 │       │   ├── exercises.js           # 6 bài tập Python Tin học 10 Chủ đề F (test thường/vùng biên, gợi ý từng tầng)
 │       │   ├── scaffold.js            # Hàng rào Lớp 1: tiến trình bài học, điều kiện mở tầng, việc nên làm tiếp theo
 │       │   ├── guardrails.js          # Hàng rào Lớp 2 và 3 (Prompt Injection, Code-Leak, Canary Token) & Thuật ngữ SGK
-│       │   ├── pyodide-runner.js      # CPython WebAssembly, chữ ký AST, 4 trạng thái lỗi, phản ví dụ nhỏ nhất, theo dõi biến
+│       │   ├── harness.py             # Lõi Python độc lập: AST diff, 4 trạng thái lỗi, phản ví dụ, sys.settrace, Rubric thang 10
+│       │   ├── pyodide-runner.js      # Nạp harness.py chạy trên CPython WebAssembly (Pyodide)
 │       │   ├── llm-client.js          # Gemini API / OpenAI-Compatible API / Gợi ý soạn sẵn
 │       │   └── logger.js              # Nhật ký thực nghiệm (CSV UTF-8 BOM & JSON)
 │       ├── session/                   # Trạng thái phiên làm bài, nối lõi với giao diện
@@ -76,6 +77,7 @@ npm run build    # kiểm tra kiểu và build vào prototype/, commit cùng mã
 ### Sử dụng với API thật (Gemini / OpenAI) hoặc Demo cục bộ
 - **Mặc định:** Ứng dụng chạy ngay bằng **Chế độ Demo Sư phạm cục bộ (Offline)** — không cần API Key, vẫn chạy Python thật trên Pyodide, kiểm thử tự động, theo dõi biến từng bước và minh họa đầy đủ 4 tầng gợi ý sư phạm.
 - **Kết nối LLM thật:** Mở **Giáo viên → Nguồn AI** → chọn **Google Gemini API** (nhập API Key miễn phí từ Google AI Studio) hoặc **OpenAI-Compatible API** (OpenAI, OpenRouter, Groq, Ollama) → **Lưu**.
+- **Chế độ thực nghiệm sư phạm (Chương 4):** Truyền tham số URL `?group=EG` (Nhóm thực nghiệm – 4 tầng AI, mặc định), `?group=CG` (Nhóm đối chứng – không AI), hoặc `?group=TEST` (Kiểm tra Pre/Post-test – tắt AI, theo dõi biến & phản tư). Giáo viên cũng có thể chuyển nhanh ngay trong trang **Giáo viên → Nhật ký học sinh**.
 
 ---
 

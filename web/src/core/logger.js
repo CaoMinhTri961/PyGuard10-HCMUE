@@ -1,17 +1,41 @@
 /**
  * Mô-đun Nhật ký Nghiên cứu Thực nghiệm (Research Interaction Logger)
- * Ghi nhận đầy đủ hành vi sửa lỗi, tầng gợi ý đã dùng, rào chắn & phản tư của học sinh
+ * Ghi nhận đầy đủ hành vi sửa lỗi, tầng gợi ý đã dùng, nhóm thực nghiệm (EG/CG/TEST),
+ * mã phiên học, rào chắn & phản tư của học sinh.
  * Hỗ trợ xuất trực tiếp CSV (UTF-8 BOM cho Excel/SPSS) và JSON phục vụ Chương 4.
  */
 
 const STORAGE_KEY = "pyguard10_research_logs_v1";
 const STUDENT_KEY = "pyguard10_student_id_v1";
+const START_TIMES_PREFIX = "pyguard10_start_times_v1:";
+const SESSION_KEY = "pyguard10_session_id_v1";
+
+function getOrCreateSessionId() {
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      const existing = sessionStorage.getItem(SESSION_KEY);
+      if (existing) return existing;
+      const created = `S${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      sessionStorage.setItem(SESSION_KEY, created);
+      return created;
+    }
+  } catch {
+    // Môi trường Node test không có sessionStorage
+  }
+  return `S${Date.now().toString(36).toUpperCase()}`;
+}
+
+function safeFileSlug(str) {
+  return String(str || "HS_10A1_01").replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "HS_10A1_01";
+}
 
 export class ResearchLogger {
   constructor() {
     this.logs = this._loadLogs();
     this.studentId = localStorage.getItem(STUDENT_KEY) || "HS_10A1_01";
-    this.exerciseStartTimes = {};
+    this.studyGroup = "EG";
+    this.sessionId = getOrCreateSessionId();
+    this.exerciseStartTimes = this._loadStartTimes(this.studentId);
   }
 
   _loadLogs() {
@@ -31,10 +55,38 @@ export class ResearchLogger {
     }
   }
 
+  _loadStartTimes(studentId) {
+    try {
+      const raw = localStorage.getItem(START_TIMES_PREFIX + studentId);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  _saveStartTimes() {
+    try {
+      localStorage.setItem(START_TIMES_PREFIX + this.studentId, JSON.stringify(this.exerciseStartTimes));
+    } catch {
+      // Bỏ qua nếu bộ nhớ đầy
+    }
+  }
+
+  setStudyGroup(group) {
+    const clean = String(group || "EG").toUpperCase();
+    this.studyGroup = clean === "CG" || clean === "TEST" ? clean : "EG";
+  }
+
+  getStudyGroup() {
+    return this.studyGroup;
+  }
+
   setStudentId(id) {
     const clean = (id || "").trim() || "HS_10A1_01";
-    if (clean !== this.studentId) this.exerciseStartTimes = {};
-    this.studentId = clean;
+    if (clean !== this.studentId) {
+      this.studentId = clean;
+      this.exerciseStartTimes = this._loadStartTimes(clean);
+    }
     localStorage.setItem(STUDENT_KEY, clean);
   }
 
@@ -42,9 +94,18 @@ export class ResearchLogger {
     return this.studentId;
   }
 
+  getAllStudentIds() {
+    const ids = new Set([this.studentId]);
+    for (const l of this.logs) {
+      if (l.student_id) ids.add(l.student_id);
+    }
+    return Array.from(ids);
+  }
+
   markExerciseOpened(exerciseId) {
     if (!this.exerciseStartTimes[exerciseId]) {
       this.exerciseStartTimes[exerciseId] = Date.now();
+      this._saveStartTimes();
     }
   }
 
@@ -53,14 +114,14 @@ export class ResearchLogger {
     return Math.max(0, Math.round((Date.now() - start) / 1000));
   }
 
-  /** Máy phòng thực hành dùng chung: mọi chỉ số phải tính riêng cho học sinh hiện tại. */
-  _currentStudentLogs() {
-    return this.logs.filter((l) => l.student_id === this.studentId);
+  /** Máy phòng thực hành dùng chung: chỉ số được lọc theo đúng mã học sinh cần xem. */
+  _logsForStudent(targetId = this.studentId) {
+    return this.logs.filter((l) => l.student_id === targetId);
   }
 
-  getMaxTierForExercise(exerciseId) {
+  getMaxTierForExercise(exerciseId, targetId = this.studentId) {
     let maxTier = 0;
-    for (const l of this._currentStudentLogs()) {
+    for (const l of this._logsForStudent(targetId)) {
       if (l.exercise_id === exerciseId && l.event_type === "REQUEST_HINT" && Number(l.hint_tier) > maxTier) {
         maxTier = Number(l.hint_tier);
       }
@@ -93,6 +154,8 @@ export class ResearchLogger {
     const entry = {
       id: this.logs.length + 1,
       timestamp: new Date().toISOString(),
+      session_id: this.sessionId,
+      study_group: this.studyGroup,
       student_id: this.studentId,
       exercise_id: exerciseId,
       event_type: eventType,
@@ -122,10 +185,11 @@ export class ResearchLogger {
     return this.logs;
   }
 
-  getSummaryStats() {
-    const logs = this._currentStudentLogs();
+  getSummaryStats(targetId = this.studentId) {
+    const logs = this._logsForStudent(targetId);
     const totalRuns = logs.filter((l) => l.event_type === "RUN_CODE").length;
-    const totalHints = logs.filter((l) => l.event_type === "REQUEST_HINT").length;
+    // Chỉ tính các lượt thực sự nhận gợi ý (hint_tier > 0), không gộp yêu cầu bị Lớp 2 chặn
+    const totalHints = logs.filter((l) => l.event_type === "REQUEST_HINT" && Number(l.hint_tier) > 0).length;
     const guardrailHits = logs.filter((l) => l.guardrail_triggered).length;
     const injectionBlocks = logs.filter((l) => l.injection_blocked).length;
     const socraticAnswers = logs.filter((l) => l.event_type === "SOCRATIC_ANSWER" && !l.injection_blocked).length;
@@ -176,13 +240,23 @@ export class ResearchLogger {
 
   clearLogs() {
     this.logs = [];
+    this.exerciseStartTimes = {};
     this._saveLogs();
+    try {
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith(START_TIMES_PREFIX))
+        .forEach((k) => localStorage.removeItem(k));
+    } catch {
+      // Bỏ qua trong môi trường test mock tối giản
+    }
   }
 
   exportCSV() {
     const headers = [
       "id",
       "timestamp",
+      "session_id",
+      "study_group",
       "student_id",
       "exercise_id",
       "event_type",
@@ -221,22 +295,29 @@ export class ResearchLogger {
     const csvContent = "\uFEFF" + rows.join("\r\n");
     this._triggerDownload(
       csvContent,
-      `pyguard10_log_${this.studentId}_${new Date().toISOString().slice(0, 10)}.csv`,
+      `pyguard10_log_${safeFileSlug(this.studentId)}_${new Date().toISOString().slice(0, 10)}.csv`,
       "text/csv;charset=utf-8;"
     );
   }
 
   exportJSON() {
+    const studentsInFile = this.getAllStudentIds();
+    const summaryByStudent = Object.fromEntries(
+      studentsInFile.map((sid) => [sid, this.getSummaryStats(sid)])
+    );
     const payload = {
       exported_at: new Date().toISOString(),
       system: "PyGuard 10 - HCMUE Research Prototype",
-      student_id: this.studentId,
-      summary: this.getSummaryStats(),
+      active_student_id: this.studentId,
+      study_group: this.studyGroup,
+      students_in_file: studentsInFile,
+      summary: this.getSummaryStats(this.studentId),
+      summary_by_student: summaryByStudent,
       events: this.logs
     };
     this._triggerDownload(
       JSON.stringify(payload, null, 2),
-      `pyguard10_log_${this.studentId}_${new Date().toISOString().slice(0, 10)}.json`,
+      `pyguard10_log_${safeFileSlug(this.studentId)}_${new Date().toISOString().slice(0, 10)}.json`,
       "application/json;charset=utf-8;"
     );
   }
