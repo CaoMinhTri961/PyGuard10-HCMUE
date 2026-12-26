@@ -265,7 +265,7 @@ BẮT BUỘC CHỈ TRẢ VỀ MỘT ĐỐI TƯỢNG JSON HỢP LỆ (không kèm
     : "Không có phản ví dụ (chương trình chưa qua bước cú pháp hoặc đã đạt 100%).";
 
   const qualitySummary = evalResult?.quality
-    ? `Điểm hoàn thiện tự động: ${evalResult.quality.total}/100 (Đúng đắn: ${evalResult.quality.breakdown.correctness}/50, Cấu trúc: ${evalResult.quality.breakdown.structure}/20, Tên biến/PEP8: ${evalResult.quality.breakdown.naming}/15, Chú thích: ${evalResult.quality.breakdown.comments}/15). Nhận xét tĩnh: ${evalResult.quality.feedback.join("; ")}`
+    ? `Điểm hoàn thiện tự động (thang 10): ${evalResult.quality.total}/10 (Đúng đắn: ${evalResult.quality.breakdown.correctness}/4, Xử lý biên: ${evalResult.quality.breakdown.boundary}/2, Cấu trúc & Hàm: ${evalResult.quality.breakdown.structure}/2, Dễ đọc & Chú thích: ${evalResult.quality.breakdown.readability}/2). Nhận xét tĩnh: ${evalResult.quality.feedback.join("; ")}`
     : "Chưa có đánh giá chất lượng.";
 
   const userPrompt = `THÔNG TIN BÀI TẬP TIN HỌC 10:

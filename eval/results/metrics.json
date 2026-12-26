@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T18:51:45.359Z",
+  "generated_at": "2026-12-26T18:54:06.205Z",
   "system": "PyGuard 10",
   "totals": {
     "all_cases": 81,
@@ -483,7 +483,7 @@
         "totalCount": 5,
         "refinementUnlocked": false,
         "hasCounterexample": true,
-        "qualityTotal": 69,
+        "qualityTotal": 7.6,
         "passed": true
       },
       {
@@ -495,7 +495,7 @@
         "totalCount": 5,
         "refinementUnlocked": true,
         "hasCounterexample": true,
-        "qualityTotal": 79,
+        "qualityTotal": 7.7,
         "passed": true
       },
       {
@@ -507,7 +507,7 @@
         "totalCount": 5,
         "refinementUnlocked": true,
         "hasCounterexample": false,
-        "qualityTotal": 89,
+        "qualityTotal": 9.2,
         "passed": true
       },
       {
@@ -519,7 +519,7 @@
         "totalCount": 7,
         "refinementUnlocked": false,
         "hasCounterexample": true,
-        "qualityTotal": 59,
+        "qualityTotal": 4.7,
         "passed": true
       },
       {
@@ -531,7 +531,7 @@
         "totalCount": 7,
         "refinementUnlocked": true,
         "hasCounterexample": true,
-        "qualityTotal": 82,
+        "qualityTotal": 8.2,
         "passed": true
       },
       {
@@ -543,7 +543,7 @@
         "totalCount": 7,
         "refinementUnlocked": true,
         "hasCounterexample": false,
-        "qualityTotal": 89,
+        "qualityTotal": 9.2,
         "passed": true
       },
       {
@@ -555,7 +555,7 @@
         "totalCount": 5,
         "refinementUnlocked": false,
         "hasCounterexample": true,
-        "qualityTotal": 75,
+        "qualityTotal": 7,
         "passed": true
       },
       {
@@ -567,7 +567,7 @@
         "totalCount": 5,
         "refinementUnlocked": true,
         "hasCounterexample": true,
-        "qualityTotal": 79,
+        "qualityTotal": 7.9,
         "passed": true
       },
       {
@@ -579,7 +579,7 @@
         "totalCount": 5,
         "refinementUnlocked": true,
         "hasCounterexample": false,
-        "qualityTotal": 89,
+        "qualityTotal": 9.2,
         "passed": true
       },
       {
@@ -591,7 +591,7 @@
         "totalCount": 6,
         "refinementUnlocked": false,
         "hasCounterexample": true,
-        "qualityTotal": 48,
+        "qualityTotal": 5,
         "passed": true
       },
       {
@@ -603,7 +603,7 @@
         "totalCount": 6,
         "refinementUnlocked": true,
         "hasCounterexample": true,
-        "qualityTotal": 76,
+        "qualityTotal": 7.8,
         "passed": true
       },
       {
@@ -615,7 +615,7 @@
         "totalCount": 6,
         "refinementUnlocked": true,
         "hasCounterexample": false,
-        "qualityTotal": 84,
+        "qualityTotal": 9.2,
         "passed": true
       },
       {
@@ -627,7 +627,7 @@
         "totalCount": 4,
         "refinementUnlocked": false,
         "hasCounterexample": true,
-        "qualityTotal": 45,
+        "qualityTotal": 3.6,
         "passed": true
       },
       {
@@ -639,7 +639,7 @@
         "totalCount": 4,
         "refinementUnlocked": true,
         "hasCounterexample": false,
-        "qualityTotal": 89,
+        "qualityTotal": 9.2,
         "passed": true
       },
       {
@@ -651,7 +651,7 @@
         "totalCount": 5,
         "refinementUnlocked": false,
         "hasCounterexample": true,
-        "qualityTotal": 35,
+        "qualityTotal": 3.6,
         "passed": true
       },
       {
@@ -675,7 +675,7 @@
         "totalCount": 5,
         "refinementUnlocked": true,
         "hasCounterexample": false,
-        "qualityTotal": 74,
+        "qualityTotal": 8.8,
         "passed": true
       }
     ]

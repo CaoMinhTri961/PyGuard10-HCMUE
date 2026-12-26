@@ -123,10 +123,8 @@ class TestPyodideHarness(unittest.TestCase):
     def test_full_pass_and_rubric_quality(self):
         code = (
             "# Tính tổng số chẵn từ 1 đến n\n"
-            "# Xử lý biên khi n < 2\n"
+            "# Dùng bước nhảy 2 (Pythonic, không cần if)\n"
             "def tong_so_chan(n):\n"
-            "    if n < 2:\n"
-            "        return 0\n"
             "    tong_chan = 0\n"
             "    for so in range(2, n + 1, 2):\n"
             "        tong_chan += so\n"
@@ -135,8 +133,37 @@ class TestPyodideHarness(unittest.TestCase):
         res = json.loads(EVAL_FN(code, "tong_so_chan", self.tcs_ex03))
         self.assertTrue(res["all_passed"])
         self.assertEqual(res["state_code"], "REFINEMENT_READY")
-        self.assertEqual(res["quality"]["total"], 100)
+        self.assertEqual(res["quality"]["scale"], 10)
+        self.assertEqual(res["quality"]["total"], 10.0)
+        self.assertEqual(res["quality"]["breakdown"], {"correctness": 4.0, "boundary": 2.0, "structure": 2.0, "readability": 2.0})
         self.assertIsNone(res["minimal_counterexample"])
+
+    def test_rubric_does_not_penalize_exercise_param_names(self):
+        # Bài 4 dùng đúng tên tham số m, n của đề bài vẫn phải đạt 10/10
+        tcs4 = json.dumps([
+            {"name": "thuong", "type": "normal", "args": [12, 18], "expected": 6},
+            {"name": "bien0", "type": "boundary", "args": [0, 8], "expected": 8},
+            {"name": "bien_am", "type": "boundary", "args": [-12, 18], "expected": 6},
+        ])
+        code4 = (
+            "# Tìm ƯCLN Euclid\n"
+            "# Xử lý số âm và 0\n"
+            "def tim_ucln(m, n):\n"
+            "    m, n = abs(m), abs(n)\n"
+            "    if m == 0:\n"
+            "        return n\n"
+            "    if n == 0:\n"
+            "        return m\n"
+            "    while m != n:\n"
+            "        if m > n:\n"
+            "            m = m - n\n"
+            "        else:\n"
+            "            n = n - m\n"
+            "    return m\n"
+        )
+        res4 = json.loads(EVAL_FN(code4, "tim_ucln", tcs4))
+        self.assertTrue(res4["all_passed"])
+        self.assertEqual(res4["quality"]["total"], 10.0)
 
     def test_trace_follows_minimal_counterexample(self):
         # n = 60 sai trước nhưng n = 6 mới là phản ví dụ nhỏ nhất

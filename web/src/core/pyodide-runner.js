@@ -35,90 +35,117 @@ def _values_equal(actual, expected):
         return abs(float(actual) - float(expected)) < 1e-6
     return _normalize_value(actual) == _normalize_value(expected)
 
-def _analyze_code_quality(code, target_fn_name, all_passed, passed_ratio):
-    score_correctness = round(50 * passed_ratio)
-    score_structure = 0
-    score_naming = 0
-    score_comments = 0
+def _analyze_code_quality(code, target_fn_name, all_passed, passed_ratio, test_results=None):
+    """
+    Chấm điểm hoàn thiện chương trình Python lớp 10 theo Rubric thang 10
+    (thống nhất với Đề cương Mục 3.2: Đúng đắn 40% | Xử lý biên 20% | Cấu trúc 20% | Dễ đọc & PEP 8 20%).
+    """
+    max_pts = {"correctness": 4.0, "boundary": 2.0, "structure": 2.0, "readability": 2.0}
+    test_results = test_results or []
+    score_correctness = round(4.0 * passed_ratio, 1)
     feedback = []
 
     lines = code.splitlines()
-    non_empty_lines = [ln for ln in lines if ln.strip()]
     comment_lines = [ln for ln in lines if ln.strip().startswith("#")]
 
     try:
         tree = ast.parse(code)
     except SyntaxError:
         return {
-            "total": 0,
+            "total": 0.0,
+            "scale": 10,
             "breakdown": {
-                "correctness": 0,
-                "structure": 0,
-                "naming": 0,
-                "comments": 0
+                "correctness": 0.0,
+                "boundary": 0.0,
+                "structure": 0.0,
+                "readability": 0.0
             },
+            "max": max_pts,
             "feedback": ["Cần sửa hết lỗi cú pháp trước khi hệ thống chấm điểm hoàn thiện chương trình."]
         }
 
-    # 1. Cấu trúc & Hàm (20 điểm)
-    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
-    has_target_fn = any(f.name == target_fn_name for f in func_defs)
-    has_docstring = any(ast.get_docstring(f) for f in func_defs)
-    has_edge_guard = any(isinstance(n, ast.If) for n in ast.walk(tree))
+    # 1. Xử lý dữ liệu & Trường hợp biên (2.0 điểm — 20%)
+    boundary_tests = [t for t in test_results if t.get("type") == "boundary"]
+    if boundary_tests:
+        b_passed = sum(1 for t in boundary_tests if t.get("passed"))
+        score_boundary = round(2.0 * (b_passed / len(boundary_tests)), 1)
+        if b_passed < len(boundary_tests):
+            feedback.append(
+                f"Còn {len(boundary_tests) - b_passed}/{len(boundary_tests)} trường hợp vùng biên chưa đạt."
+            )
+    else:
+        score_boundary = round(2.0 * passed_ratio, 1)
 
-    if has_target_fn:
-        score_structure += 10
+    # 2. Cấu trúc thuật toán & Hàm (2.0 điểm — 20%)
+    func_defs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
+    target_fn_node = next((f for f in func_defs if f.name == target_fn_name), None)
+    has_docstring = any(ast.get_docstring(f) for f in func_defs)
+
+    score_structure = 0.0
+    if target_fn_node is not None:
+        score_structure += 1.0
+        has_return = any(isinstance(n, ast.Return) for n in ast.walk(target_fn_node))
+        if has_return:
+            score_structure += 1.0
+        else:
+            feedback.append(f"Hàm '{target_fn_name}' cần có câu lệnh return trả về kết quả thay vì chỉ in ra.")
     else:
         feedback.append(f"Cần định nghĩa đúng tên hàm '{target_fn_name}' theo yêu cầu đề bài.")
 
-    if has_edge_guard:
-        score_structure += 10
-    else:
-        feedback.append("Nên kiểm tra tường minh điều kiện dữ liệu đầu vào / trường hợp biên bằng câu lệnh if.")
-
-    # 2. Đặt tên biến & Chuẩn PEP 8 cơ bản (15 điểm)
+    # 3. Tính dễ đọc, đặt tên biến PEP 8 & Chú thích (2.0 điểm — 20%)
     long_lines = [idx + 1 for idx, ln in enumerate(lines) if len(ln) > 90]
     semicolon_lines = [idx + 1 for idx, ln in enumerate(lines) if ";" in ln.split("#")[0]]
+
+    param_names = set()
+    if target_fn_node is not None:
+        for arg in target_fn_node.args.args:
+            param_names.add(arg.arg)
+
     assigned_names = set()
-    for node in ast.walk(tree):
+    walk_root = target_fn_node if target_fn_node is not None else tree
+    for node in ast.walk(walk_root):
         if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
             assigned_names.add(node.id)
 
-    naming_pts = 15
+    custom_vars = assigned_names - param_names - {"i", "j", "k", "_"}
+    style_pts = 1.0
     if long_lines:
-        naming_pts -= 4
+        style_pts -= 0.3
         feedback.append(f"Dòng {long_lines[:3]} hơi dài (>90 ký tự), nên tách gọn theo chuẩn PEP 8.")
     if semicolon_lines:
-        naming_pts -= 4
+        style_pts -= 0.3
         feedback.append(f"Dòng {semicolon_lines[:3]} có dấu ';' cuối dòng không cần thiết trong Python.")
-    meaningful_vars = [v for v in assigned_names if len(v) >= 2]
-    if assigned_names and len(meaningful_vars) == 0:
-        naming_pts -= 5
+    meaningful_vars = [v for v in custom_vars if len(v) >= 2]
+    if custom_vars and len(meaningful_vars) == 0:
+        style_pts -= 0.4
         feedback.append("Nên đặt tên biến có ý nghĩa (VD: tong_chan, diem_max) thay vì chỉ dùng 1 chữ cái.")
-    score_naming = max(0, naming_pts)
+    style_pts = max(0.0, round(style_pts, 1))
 
-    # 3. Chú thích & Tài liệu hóa (15 điểm)
     if len(comment_lines) >= 2 or has_docstring:
-        score_comments = 15
+        comment_pts = 1.0
     elif len(comment_lines) == 1:
-        score_comments = 10
+        comment_pts = 0.6
         feedback.append("Có thể bổ sung thêm 1 chú thích ngắn (hoặc docstring) giải thích cách xử lý trường hợp biên.")
     else:
-        score_comments = 4
+        comment_pts = 0.2
         feedback.append("Chưa có chú thích (#) hoặc docstring giải thích ý tưởng thuật toán.")
 
-    if all_passed and not feedback:
-        feedback.append("Tuyệt vời! Chương trình đã vượt qua 100% test thường và vùng biên, cấu trúc sạch sẽ và dễ đọc.")
+    score_readability = round(style_pts + comment_pts, 1)
 
-    total = min(100, score_correctness + score_structure + score_naming + score_comments)
+    if all_passed and not feedback:
+        feedback.append("Tuyệt vời! Chương trình đã vượt qua 100% kiểm thử thường và vùng biên, cấu trúc sạch sẽ và dễ đọc.")
+
+    total = min(10.0, round(score_correctness + score_boundary + score_structure + score_readability, 1))
     return {
         "total": total,
+        "scale": 10,
         "breakdown": {
             "correctness": score_correctness,
+            "boundary": score_boundary,
             "structure": score_structure,
-            "naming": score_naming,
-            "comments": score_comments
+            "readability": score_readability
         },
+        "max": max_pts,
         "feedback": feedback
     }
 
@@ -474,7 +501,7 @@ def evaluate_student_code(code, target_fn_name, test_cases_json):
         result["status"] = "failed"
         result["state_code"] = "RUNTIME_ERR" if result["error_category"] == "runtime" else "LOGIC_ERR"
 
-    result["quality"] = _analyze_code_quality(code, target_fn_name, all_passed, passed_ratio)
+    result["quality"] = _analyze_code_quality(code, target_fn_name, all_passed, passed_ratio, result["test_results"])
 
     return json.dumps(result, ensure_ascii=False)
 `;

@@ -172,7 +172,7 @@ Mọi sự kiện của học sinh được lưu tự động và cho phép **Xu
 | `ast_changed` | Boolean | Lượt chạy có chứa chỉnh sửa cấu trúc AST thực chất hay không |
 | `guardrail_triggered` | Boolean | Hàng rào Lớp 2 hoặc Lớp 3 có can thiệp hay không |
 | `injection_blocked` | Boolean | Hàng rào Lớp 2 có chặn câu lệnh lách luật đầu vào hay không |
-| `quality_score` | Int (0–100) | Điểm tự động đánh giá mức độ hoàn thiện chương trình |
+| `quality_score` | Float (0–10) | Điểm tự động đánh giá mức độ hoàn thiện chương trình theo Rubric thang 10 (Đúng đắn 4đ, Xử lý biên 2đ, Cấu trúc & Hàm 2đ, Dễ đọc & PEP 8 2đ) |
 | `elapsed_seconds` | Int | Thời gian tính từ lúc mở bài đến sự kiện hiện tại (giây) |
 | `socratic_answer` | Text (≤150) | Câu trả lời vấn đáp Socratic ngắn của học sinh ở Tầng 2 |
 | `reflection_text` | Text | Nhật ký phản tư học sinh tự viết, dạng `Nguyên nhân: … \| Lần sau: …` |

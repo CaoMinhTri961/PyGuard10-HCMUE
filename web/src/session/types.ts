@@ -13,7 +13,13 @@ export interface EvalResult {
   state_code: string; error_category: string; error_type: string; error_line: number | null; error_message: string;
   traceback: string; stdout: string; test_results: TestResult[]; passed_count: number; total_count: number;
   all_passed: boolean; refinement_unlocked: boolean; ast_signature: string;
-  quality?: { total: number; breakdown: Record<"correctness" | "structure" | "naming" | "comments", number>; feedback: string[] };
+  quality?: {
+    total: number;
+    scale?: number;
+    breakdown: Record<"correctness" | "boundary" | "structure" | "readability", number>;
+    max?: Record<"correctness" | "boundary" | "structure" | "readability", number>;
+    feedback: string[];
+  };
   trace_steps: TraceStep[]; trace_source_test: string; trace_truncated: boolean; minimal_counterexample: TestResult | null;
 }
 

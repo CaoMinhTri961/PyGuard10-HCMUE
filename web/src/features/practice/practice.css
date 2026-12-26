@@ -2,7 +2,19 @@
 .stack > * { max-width: 100%; }
 .stack > .field, .stack > form, .stack > .note, .stack > div { width: 100%; }
 .is-ok { color: var(--green); }
+.is-warn { color: var(--amber); }
 .is-bad { color: var(--red); }
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* Thẻ Rubric Hoàn thiện (thang 10) */
+.rubric { width: 100%; padding: var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--ground); }
+.rubric__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.rubric__score { font-size: var(--text-l); font-weight: 600; }
+.rubric__bars { display: grid; gap: var(--space-2); }
+.rubric__meta { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--text-s); margin-bottom: 0.25rem; }
+.rubric__meta span:last-child { font-weight: 600; white-space: nowrap; }
+.rubric__track { height: 0.45rem; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.rubric__fill { height: 100%; border-radius: 99px; background: var(--green); transition: width 200ms var(--ease); }
 
 /* Chọn bài */
 .lessons ol { display: flex; gap: var(--space-1); padding: 0; list-style: none; }

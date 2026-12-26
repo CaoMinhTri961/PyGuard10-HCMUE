@@ -55,7 +55,7 @@ export function Evaluation() {
       <h2>Chẩn đoán 4 trạng thái chương trình</h2>
       <Table label="Chẩn đoán" head={["Ca", "Bài", "Kỳ vọng", "Thực tế", "Kiểm thử", "Rubric", "Kết quả"]}>
         {details.pyResults.map((r) => (
-          <tr key={r.id}><td>{r.id}</td><td>{r.exerciseId.replace("ex0", "Bài ")}</td><td><code>{r.expectedState}</code></td><td><code>{r.actualState}</code></td><td>{r.passedCount}/{r.totalCount}</td><td>{r.qualityTotal}/100</td><Verdict ok={r.passed} /></tr>
+          <tr key={r.id}><td>{r.id}</td><td>{r.exerciseId.replace("ex0", "Bài ")}</td><td><code>{r.expectedState}</code></td><td><code>{r.actualState}</code></td><td>{r.passedCount}/{r.totalCount}</td><td>{r.qualityTotal}/10</td><Verdict ok={r.passed} /></tr>
         ))}
       </Table>
 
