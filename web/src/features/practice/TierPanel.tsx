@@ -7,10 +7,10 @@ import { Button, Field, RichText } from "../../ui";
 import { showArgs } from "./Result";
 
 const OFFER: Record<Tier, { title: string; body: string }> = {
-  1: { title: "Dịch thông báo lỗi", body: "Giải thích lỗi bằng lời của sách giáo khoa và chỉ khu vực cần xem." },
-  2: { title: "Tự truy vết", body: "Một trường hợp sai nhỏ nhất và câu hỏi để em tự nhẩm từng bước." },
-  3: { title: "Khái niệm và mã giả", body: "Nhắc lại kiến thức, kèm một ví dụ ngắn ở bài khác." },
-  4: { title: "Hoàn thiện chương trình", body: "Xử lý trường hợp vùng biên, viết mã gọn và dễ đọc hơn." }
+  1: { title: "Giải thích thông báo lỗi", body: "Giải thích lỗi bằng thuật ngữ sách giáo khoa và khoanh vùng đoạn mã cần kiểm tra." },
+  2: { title: "Truy vết với phản ví dụ", body: "Cung cấp một trường hợp kiểm thử sai nhỏ nhất cùng một câu hỏi trọng tâm để tự tính tay từng bước." },
+  3: { title: "Khái niệm và mã giả", body: "Nhắc lại kiến thức sách giáo khoa, kèm mã giả và một ví dụ ngắn ở bài toán khác." },
+  4: { title: "Hoàn thiện chương trình", body: "Đánh giá theo Rubric thang 10, xử lý trường hợp vùng biên và chuẩn hóa mã theo PEP 8." }
 };
 
 interface Props {
@@ -76,8 +76,8 @@ export function TierPanel({ tier, progress, access, onTrace }: Props) {
           <p>{notice.recovery}</p>
         </div>
       )}
-      <Field label={<>Em đang vướng ở đâu? <span className="muted">Không bắt buộc</span></>}>
-        {(a) => <input {...a} value={question} maxLength={500} autoComplete="off" onChange={(e) => setQuestion(e.target.value)} />}
+      <Field label={<>Nội dung cần giải thích thêm <span className="muted">(không bắt buộc)</span></>}>
+        {(a) => <input {...a} value={question} maxLength={500} autoComplete="off" placeholder="Ví dụ: Dòng 5 vì sao trả về giá trị lớn hơn 10?" onChange={(e) => setQuestion(e.target.value)} />}
       </Field>
       <div className="row-actions">
         <Button variant="primary" type="submit">{refreshing ? "Xin gợi ý mới" : "Mở gợi ý"}</Button>
@@ -161,10 +161,15 @@ function Hint({
       )}
       {tier === 3 && <ol>{list(r.action_steps)}</ol>}
       {r.sgk_example && <div><h4>Ví dụ ở một bài khác</h4><pre className="console">{r.sgk_example}</pre></div>}
-      {r.socratic_question && <p className="question"><RichText text={r.socratic_question} /></p>}
+      {r.socratic_question && (
+        <div className="question-box">
+          <div className="question-box__label">Câu hỏi trọng tâm</div>
+          <p className="question"><RichText text={r.socratic_question} /></p>
+        </div>
+      )}
       {tier === 2 && <SocraticForm key={progress.socraticAnswer} saved={progress.socraticAnswer} />}
-      {tier !== 3 && r.action_steps.length > 0 && <div><h4>Em có thể làm</h4><ul>{list(r.action_steps)}</ul></div>}
-      {tier === 4 && r.refinement_tips.length > 0 && <div><h4>Nên xem lại</h4><ul>{list(r.refinement_tips)}</ul></div>}
+      {tier !== 3 && r.action_steps.length > 0 && <div><h4>Các bước gợi ý</h4><ul>{list(r.action_steps)}</ul></div>}
+      {tier === 4 && r.refinement_tips.length > 0 && <div><h4>Gợi ý hoàn thiện</h4><ul>{list(r.refinement_tips)}</ul></div>}
       {r.guardrail_triggered && <p className="muted small">Một phần gợi ý đã được ẩn vì chứa sẵn mã lời giải.</p>}
       {usedMode !== "offline_demo" && <p className="muted small">Gợi ý do AI viết, có thể có chỗ chưa đúng. Hãy kiểm chứng bằng cách chạy lại.</p>}
     </div>

@@ -105,7 +105,7 @@ def _analyze_code_quality(code, target_fn_name, all_passed, passed_ratio, test_r
     style_pts = 1.0
     if long_lines:
         style_pts -= 0.3
-        feedback.append(f"Dòng {long_lines[:3]} hơi dài (>90 ký tự), nên tách gọn theo chuẩn PEP 8.")
+        feedback.append(f"Dòng {long_lines[:3]} vượt quá 90 ký tự, nên tách gọn theo chuẩn PEP 8.")
     if semicolon_lines:
         style_pts -= 0.3
         feedback.append(f"Dòng {semicolon_lines[:3]} có dấu ';' cuối dòng không cần thiết trong Python.")
@@ -127,7 +127,7 @@ def _analyze_code_quality(code, target_fn_name, all_passed, passed_ratio, test_r
     score_readability = round(style_pts + comment_pts, 1)
 
     if all_passed and not feedback:
-        feedback.append("Tuyệt vời! Chương trình đã vượt qua 100% kiểm thử thường và vùng biên, cấu trúc sạch sẽ và dễ đọc.")
+        feedback.append("Chương trình đã vượt qua 100% trường hợp kiểm thử thường và vùng biên, cấu trúc rõ ràng và dễ đọc.")
 
     total = min(10.0, round(score_correctness + score_boundary + score_structure + score_readability, 1))
     return {

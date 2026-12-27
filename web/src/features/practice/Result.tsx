@@ -64,7 +64,7 @@ export function Result({ result: r, stale }: { result: EvalResult; stale: boolea
         </details>
       )}
       {(trace.length > 0 && !r.all_passed) || r.stdout ? (
-        <details>
+        <details key={`tb-${r.ast_signature}-${r.error_category}`} open={r.error_category === "syntax"}>
           <summary>{r.traceback && !r.all_passed ? "Toàn bộ thông báo của Python" : "Màn hình in ra"}</summary>
           {r.traceback && !r.all_passed && <pre className="console">{r.traceback.trimEnd()}</pre>}
           {r.stdout && <pre className="console">{r.stdout.trimEnd()}</pre>}

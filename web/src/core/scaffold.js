@@ -129,28 +129,28 @@ export function nextStep(progress) {
 
   if (phase === "run") {
     return {
-      title: "Chạy chương trình trước khi sửa",
-      body: "Đọc đề, đoán xem chương trình sẽ sai ở đâu, rồi chạy để kiểm tra dự đoán của em.",
+      title: "Chạy chương trình trước khi chỉnh sửa",
+      body: "Đọc kỹ đề bài, dự đoán nguyên nhân lỗi rồi nhấn Chạy & Kiểm thử để kiểm chứng.",
       focus: "run"
     };
   }
   if (phase === "done") {
     return {
-      title: "Em đã hoàn thành bài này",
-      body: "Chương trình đạt mọi trường hợp kiểm thử và em đã ghi lại bài học.",
+      title: "Hoàn thành bài tập",
+      body: "Chương trình đã đạt toàn bộ trường hợp kiểm thử và nhật ký phản tư đã được lưu.",
       focus: "next"
     };
   }
   if (phase === "reflect") {
     return p.hints[4]
       ? {
-          title: "Viết nhật ký phản tư",
-          body: "Ghi lại nguyên nhân lỗi và cách phòng tránh. Bài chỉ được tính hoàn thành sau bước này.",
+          title: "Hoàn thành nhật ký phản tư",
+          body: "Ghi lại nguyên nhân lỗi và cách kiểm tra lần sau. Bài tập được tính hoàn thành sau bước này.",
           focus: "reflection"
         }
       : {
-          title: "Đúng hết rồi, giờ rà soát lại mã",
-          body: "Mở bước Hoàn thiện để xem chương trình còn gọn và dễ đọc hơn được không, sau đó viết nhật ký phản tư.",
+          title: "Đạt 100% kiểm thử — Rà soát và hoàn thiện mã",
+          body: "Mở bước Hoàn thiện để xem điểm Rubric và tối ưu mã nguồn, sau đó viết nhật ký phản tư.",
           focus: "tier4"
         };
   }
@@ -159,13 +159,13 @@ export function nextStep(progress) {
     const hasBoundaryFail = failedTests.length === 0 || failedTests.some((t) => t.type === "boundary");
     return p.hints[4]
       ? {
-          title: "Xử lý nốt trường hợp còn sai",
-          body: "Tìm dòng Sai trong bảng kiểm thử. Dữ liệu đó có gì đặc biệt so với các dòng đã đạt?",
+          title: "Xử lý các trường hợp kiểm thử chưa đạt",
+          body: "Xem các dòng Sai trong Bảng kiểm thử ở trên và xác định điểm đặc biệt của dữ liệu đầu vào đó.",
           focus: "edit"
         }
       : {
-          title: hasBoundaryFail ? "Gần xong, còn trường hợp vùng biên" : "Gần xong, còn trường hợp chưa đạt",
-          body: "Em đã đạt từ 80% bộ dữ liệu kiểm thử. Mở bước Hoàn thiện để xử lý phần còn lại.",
+          title: hasBoundaryFail ? "Đạt trên 80% — Còn trường hợp vùng biên" : "Đạt trên 80% — Còn trường hợp chưa đạt",
+          body: "Mở bước Hoàn thiện để xem điểm Rubric và xử lý các trường hợp kiểm thử còn lại.",
           focus: "tier4"
         };
   }
@@ -174,50 +174,50 @@ export function nextStep(progress) {
   if (!p.viewedTier1) {
     const hasTests = (p.evalResult?.test_results || []).length > 0;
     return {
-      title: "Tự đọc kết quả trước",
+      title: "Đọc kết quả kiểm thử trước khi mở gợi ý",
       body: hasTests
-        ? "Xem thông báo lỗi và bảng kiểm thử ở trên rồi thử sửa. Nếu chưa hiểu, mở gợi ý Hiểu lỗi."
-        : "Xem thông báo lỗi và dòng được tô màu trên bảng rồi thử sửa. Nếu chưa hiểu, mở gợi ý Hiểu lỗi.",
+        ? "Quan sát thông báo lỗi và Bảng kiểm thử ở trên rồi thử chỉnh sửa. Nếu chưa rõ nguyên nhân, mở gợi ý Hiểu lỗi."
+        : "Quan sát mục Toàn bộ thông báo của Python và dòng được tô đỏ trên bảng mã rồi thử chỉnh sửa. Nếu chưa rõ, mở gợi ý Hiểu lỗi.",
       focus: "tier1"
     };
   }
   if (!p.editedAfterTier1) {
     return {
-      title: "Tự sửa rồi chạy lại",
-      body: "Dùng gợi ý vừa xem để sửa câu lệnh. Chỉ thêm dấu cách, chú thích hoặc quay về mã cũ thì chưa tính là sửa.",
+      title: "Chỉnh sửa câu lệnh và chạy lại",
+      body: "Vận dụng gợi ý vừa đọc để chỉnh sửa câu lệnh Python rồi nhấn Chạy & Kiểm thử. Chỉ thêm khoảng trắng, chú thích hoặc quay lại mã cũ chưa được tính là chỉnh sửa.",
       focus: "edit"
     };
   }
   if (!p.viewedTier2) {
     return {
-      title: "Em đã sửa nhưng vẫn còn lỗi",
-      body: "Thử thêm lần nữa, hoặc mở bước Truy vết để tự nhẩm với một trường hợp sai nhỏ nhất.",
+      title: "Chương trình vẫn còn lỗi sau khi chỉnh sửa",
+      body: "Kiểm tra lại kết quả mới rồi thử sửa tiếp, hoặc mở bước Truy vết để phân tích với một phản ví dụ nhỏ nhất.",
       focus: "tier2"
     };
   }
   if (!p.socraticAnswer) {
     return {
       title: "Trả lời câu hỏi truy vết",
-      body: "Viết ngắn điều em nhẩm được. Câu trả lời giúp em thấy rõ chỗ sai trước khi sửa tiếp.",
+      body: "Ghi ngắn gọn kết quả em tính tay hoặc quan sát được vào ô bên dưới trước khi tiếp tục chỉnh sửa.",
       focus: "socratic"
     };
   }
   if (!access[3].open) {
     return {
-      title: "Sửa theo điều em vừa nhận ra",
-      body: "Sửa câu lệnh rồi chạy lại. Nếu vẫn còn lỗi, bước Khái niệm sẽ mở.",
+      title: "Chỉnh sửa dựa trên kết quả vừa phân tích",
+      body: "Chỉnh sửa câu lệnh rồi nhấn Chạy & Kiểm thử. Nếu chương trình vẫn còn lỗi, bước Khái niệm sẽ mở.",
       focus: "edit"
     };
   }
   return p.hints[3]
     ? {
-        title: "Viết mã giả thành câu lệnh Python",
-        body: "Đi từng bước của mã giả, mỗi lần sửa một bước rồi chạy lại.",
+        title: "Chuyển mã giả thành câu lệnh Python",
+        body: "Thực hiện lần lượt từng bước của mã giả, sau mỗi lần chỉnh sửa hãy nhấn Chạy & Kiểm thử để kiểm chứng.",
         focus: "edit"
       }
     : {
-        title: "Xem lại khái niệm",
-        body: "Em đã thử nhiều lần. Mở bước Khái niệm để xem kiến thức sách giáo khoa và mã giả.",
+        title: "Xem lại khái niệm và mã giả",
+        body: "Mở bước Khái niệm để ôn lại kiến thức sách giáo khoa và đối chiếu với mã giả gợi ý.",
         focus: "tier3"
       };
 }

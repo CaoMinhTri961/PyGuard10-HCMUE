@@ -229,7 +229,7 @@ export function answerSocratic(raw: string): string {
   const id = state.exerciseId;
   const answer = raw.trim();
   const blocked = detectPromptInjection(answer).blocked;
-  if (!blocked && answer.length < 3) return "Viết ít nhất 3 ký tự, ví dụ giá trị của biến em nhẩm được.";
+  if (!blocked && answer.length < 3) return "Nhập ít nhất 3 ký tự, ví dụ giá trị biến hoặc nhận xét em tính tay được.";
   logger.logEvent({
     exerciseId: id,
     eventType: "SOCRATIC_ANSWER",
@@ -239,7 +239,7 @@ export function answerSocratic(raw: string): string {
     guardrailTriggered: blocked,
     injectionBlocked: blocked
   });
-  if (blocked) return "Câu này đang nhờ làm hộ. Hãy viết điều em tự nhẩm được, ví dụ giá trị của một biến.";
+  if (blocked) return "Nội dung này đang yêu cầu giải hộ. Hãy ghi lại kết quả em tự tính tay hoặc quan sát được.";
   updateProgress(id, (draft) => recordSocraticAnswer(draft, answer));
   return "";
 }

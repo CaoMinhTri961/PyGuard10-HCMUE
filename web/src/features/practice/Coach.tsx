@@ -54,9 +54,9 @@ export function Coach({ exercise, progress, stale, onTrace }: Props) {
         {studyGroup === "EG" ? (
           <p className="muted">Nếu chưa tự tìm ra lỗi, em sẽ có các gợi ý mở dần từng bước. Gợi ý không đưa sẵn đáp án.</p>
         ) : studyGroup === "CG" ? (
-          <p className="muted">Chế độ nhóm đối chứng: em tự đọc lỗi Python, bảng kiểm thử và Theo dõi biến để sửa bài.</p>
+          <p className="muted">Chế độ nhóm đối chứng: em tự đọc lỗi Python, Bảng kiểm thử và công cụ Theo dõi biến để chỉnh sửa.</p>
         ) : (
-          <p className="muted">Chế độ kiểm tra độc lập (tắt trợ lý AI và gợi ý). Em tự sửa bài và kiểm thử kết quả.</p>
+          <p className="muted">Chế độ kiểm tra độc lập (tắt trợ lý AI và gợi ý). Em tự chỉnh sửa và kiểm thử kết quả.</p>
         )}
       </>
     );
@@ -68,11 +68,11 @@ export function Coach({ exercise, progress, stale, onTrace }: Props) {
       <>
         <Result result={result} stale={stale} />
         <div className="next" aria-live="polite">
-          <h2>{result.all_passed ? "Em đã vượt qua mọi kiểm thử" : "Tự đọc lỗi và sửa chương trình"}</h2>
+          <h2>{result.all_passed ? "Hoàn thành toàn bộ kiểm thử" : "Tự đọc lỗi và chỉnh sửa chương trình"}</h2>
           <p>
             {result.all_passed
-              ? "Bài làm của em đã đạt 100% bộ dữ liệu kiểm thử trong phiên kiểm tra độc lập."
-              : "Đang ở chế độ kiểm tra độc lập (tắt trợ lý AI). Quan sát thông báo lỗi và bảng kiểm thử ở trên rồi tự chỉnh sửa."}
+              ? "Bài làm đã đạt 100% bộ dữ liệu kiểm thử trong phiên kiểm tra độc lập."
+              : "Đang ở chế độ kiểm tra độc lập (tắt trợ lý AI). Quan sát thông báo lỗi và Bảng kiểm thử ở trên rồi tự chỉnh sửa."}
           </p>
           {result.all_passed && nextExercise && (
             <Button variant="primary" onClick={() => selectExercise(nextExercise.id)}>Sang {nextExercise.code}: {nextExercise.shortTitle}</Button>
@@ -92,17 +92,17 @@ export function Coach({ exercise, progress, stale, onTrace }: Props) {
         <div className="next" aria-live="polite">
           <h2>
             {done
-              ? "Em đã hoàn thành bài này"
+              ? "Hoàn thành bài tập"
               : result.all_passed
-              ? "Đúng hết rồi, hãy viết nhật ký phản tư"
+              ? "Đạt 100% kiểm thử — Hoàn thành nhật ký phản tư"
               : "Tự phân tích lỗi và chỉnh sửa"}
           </h2>
           <p>
             {done
-              ? "Chương trình đạt mọi trường hợp kiểm thử và em đã ghi lại bài học."
+              ? "Chương trình đã đạt toàn bộ trường hợp kiểm thử và nhật ký phản tư đã được lưu."
               : result.all_passed
-              ? "Ghi lại nguyên nhân lỗi và cách phòng tránh ở bên dưới để hoàn thành bài."
-              : "Đang ở chế độ nhóm đối chứng (không bật trợ lý AI). Em dùng thông báo Python, bảng kiểm thử và Theo dõi biến để tự sửa."}
+              ? "Ghi lại nguyên nhân lỗi và cách kiểm tra lần sau ở mục bên dưới để hoàn thành bài tập."
+              : "Đang ở chế độ nhóm đối chứng (không bật trợ lý AI). Sử dụng thông báo Python, Bảng kiểm thử và công cụ Theo dõi biến để tự chỉnh sửa."}
           </p>
           {done && nextExercise && (
             <Button variant="primary" onClick={() => selectExercise(nextExercise.id)}>Sang {nextExercise.code}: {nextExercise.shortTitle}</Button>

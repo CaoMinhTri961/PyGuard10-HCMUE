@@ -189,3 +189,49 @@ test("logger statistics belong to the current student on a shared computer", () 
   assert.equal(logger.getSummaryStats().solvedCount, 0);
   assert.equal(logger.getLogs().length, 4);
 });
+
+test("all offline hints (Tiers 1-4) use formal written Vietnamese, single focus question, and never mention Theo dõi biến on SYNTAX_ERR", () => {
+  const colloquial = /đóng vai|nhẩm|là mấy|thôi thay đổi|hai, ba|phần tử lạ|số 6 đang chia cho|soi lại|sạch sẽ|chốt bài|bạn ấy|xử lý nốt|tuyệt vời!|ra sao|thế nào với nhau/i;
+  const errorTypes = ["SyntaxError", "IndentationError", "NameError", "TypeError", "ZeroDivisionError", "IndexError", "InfiniteLoopError", "WrongAnswer"];
+  for (const ex of EXERCISES) {
+    for (const errType of errorTypes) {
+      const isSyntax = /Syntax|Indent/.test(errType);
+      for (const tier of [1, 2, 3]) {
+        const r = generateOfflinePedagogicalResponse({
+          exercise: ex,
+          tier,
+          studentQuestion: "Vì sao bị lỗi ở đây?",
+          evalResult: { state_code: isSyntax ? "SYNTAX_ERR" : "LOGIC_ERR", error_category: isSyntax ? "syntax" : "logic", error_type: errType, error_line: 2, error_message: "m" }
+        });
+        const text = [r.headline, r.explanation, r.socratic_question, ...r.action_steps].join("\n");
+        assert.doesNotMatch(text, colloquial, `Colloquial wording in ${ex.id} T${tier} ${errType}`);
+        assert.doesNotMatch(text, /bảng Kiểm thử/, `Inconsistent capitalization in ${ex.id} T${tier} ${errType}`);
+        const qMarks = (r.socratic_question.match(/\?/g) || []).length;
+        assert.ok(qMarks <= 1, `Multiple crammed questions in ${ex.id} T${tier} ${errType}: ${r.socratic_question}`);
+        if (isSyntax) {
+          assert.doesNotMatch(text, /Theo dõi biến/i, `SYNTAX_ERR should not mention Theo dõi biến (${ex.id} T${tier} ${errType})`);
+        }
+      }
+    }
+    for (const allPassed of [false, true]) {
+      const r4 = generateOfflinePedagogicalResponse({
+        exercise: ex,
+        tier: 4,
+        studentQuestion: "",
+        evalResult: {
+          state_code: allPassed ? "ALL_PASSED" : "REFINEMENT_READY",
+          all_passed: allPassed,
+          refinement_unlocked: true,
+          passed_count: allPassed ? 5 : 4,
+          total_count: 5,
+          passed_ratio: allPassed ? 1 : 0.8,
+          test_results: allPassed ? [] : [{ name: "Test biên", type: "boundary", passed: false, args: [0] }],
+          quality: { total: allPassed ? 10 : 8.6, feedback: [] }
+        }
+      });
+      const text4 = [r4.headline, r4.explanation, r4.socratic_question, ...r4.action_steps, ...r4.refinement_tips].join("\n");
+      assert.doesNotMatch(text4, colloquial, `Colloquial wording in ${ex.id} T4 allPassed=${allPassed}`);
+      assert.ok((r4.socratic_question.match(/\?/g) || []).length <= 1, `Multiple questions in ${ex.id} T4`);
+    }
+  }
+});

@@ -39,41 +39,41 @@ print("Kết quả mẫu:", tinh_dtb(8, 7.5, 9))
       tier1: {
         conceptTag: "Thứ tự ưu tiên của phép toán",
         explanation:
-          "Chương trình chạy được nhưng kết quả lệch so với mong đợi. Đây là **lỗi logic**: Python không báo đỏ vì câu lệnh vẫn đúng cú pháp. Khu vực cần xem là dòng tính `dtb`.",
+          "Chương trình đã thực thi nhưng giá trị trả về chưa khớp với kết quả mong đợi. Đây là **lỗi logic**: câu lệnh đúng cú pháp nên Python không báo lỗi. Khu vực cần kiểm tra là biểu thức tính biến `dtb`.",
         socratic:
-          "Với ba điểm 10, 10 và 10, em tính tay được bao nhiêu? Chương trình trả về bao nhiêu?",
+          "Với bộ dữ liệu đầu vào 10, 10, 10, kết quả tính theo công thức đề bài khác với giá trị thực tế của chương trình bao nhiêu đơn vị?",
         steps: [
-          "So cột Mong đợi và Thực tế ở bảng Kiểm thử.",
-          "Chép biểu thức tính `dtb` ra giấy, đúng như đang viết trong mã."
+          "Đối chiếu cột Mong đợi và cột Thực tế trong Bảng kiểm thử ở trên.",
+          "Viết lại biểu thức tính `dtb` ra giấy theo đúng thứ tự các phép toán đang có trong chương trình."
         ]
       },
       tier2: {
         conceptTag: "Thứ tự ưu tiên của phép toán",
         explanation:
-          "Hãy đóng vai Python và tính biểu thức của `dtb` từng phép một, theo đúng thứ tự ưu tiên của các phép toán.",
+          "Hãy tính tay biểu thức `dtb` theo đúng thứ tự ưu tiên của các phép toán trong Python (phép nhân và phép chia được thực hiện trước phép cộng).",
         socratic:
-          "Phép toán nào được thực hiện trước tiên? Số 6 đang chia cho phần nào của biểu thức?",
+          "Trong biểu thức `dtb` hiện tại, thành phần nào đang được chia cho 6?",
         steps: [
-          "Ghi kết quả sau mỗi phép tính với dữ liệu của phản ví dụ.",
-          "So với cách em tính trên giấy: hai cách bắt đầu khác nhau từ phép nào?"
+          "Thay bộ dữ liệu của phản ví dụ vào biểu thức `dtb` và tính giá trị sau từng phép toán.",
+          "Xác định phép toán đầu tiên khiến kết quả tính theo chương trình lệch khỏi công thức đề bài."
         ]
       },
       tier3: {
         conceptTag: "Biểu thức tính trung bình có hệ số",
         explanation:
-          "Trung bình có hệ số bằng **tổng các điểm đã nhân hệ số** chia cho **tổng các hệ số**. Dấu ngoặc tròn dùng để đổi thứ tự thực hiện phép toán. Mã giả:",
+          "Điểm trung bình có hệ số bằng **tổng các điểm đã nhân hệ số** chia cho **tổng các hệ số**. Trong Python, dấu ngoặc tròn được dùng để ưu tiên thực hiện phép cộng trước phép chia. Đối chiếu với mã giả dưới đây:",
         sgkExample: `# Ví dụ SGK (ngữ cảnh khác - tính chu vi hình chữ nhật):\ndef chu_vi(dai, rong):\n    return (dai + rong) * 2`,
         socratic:
-          "Bước nào trong mã giả đang khác với chương trình của em?",
+          "Bước nào trong mã giả trên đang khác với biểu thức tính `dtb` trong chương trình của em?",
         steps: [
           "Nếu có điểm nằm ngoài đoạn từ 0 đến 10 thì trả về -1.",
-          "Cộng ba điểm đã nhân hệ số để được một tổng.",
-          "Lấy cả tổng đó chia cho tổng các hệ số.",
-          "Làm tròn đến 1 chữ số thập phân rồi trả về."
+          "Tính tổng ba điểm đã nhân với hệ số tương ứng.",
+          "Lấy toàn bộ tổng đó chia cho tổng các hệ số.",
+          "Làm tròn kết quả đến 1 chữ số thập phân rồi trả về."
         ]
       },
       refinementFocus:
-        "Kiểm tra xem có thể viết điều kiện hợp lệ gọn hơn bằng phép so sánh liên tiếp (`0 <= diem <= 10`) hoặc dùng biến trung gian rõ nghĩa kèm chú thích ngắn gọn hay không."
+        "Kiểm tra xem có thể viết điều kiện hợp lệ gọn hơn bằng phép so sánh liên tiếp (`0 <= diem <= 10`) hoặc dùng biến trung gian rõ nghĩa kèm chú thích ngắn gọn."
     }
   },
   {
@@ -111,37 +111,36 @@ print("Điểm 8.0 ->", xep_loai(8.0))
       { name: "Test vùng biên: điểm -0.5", type: "boundary", args: [-0.5], expected: "Không hợp lệ" }
     ],
     pedagogicalHints: {
-      // Loại lỗi mà kịch bản Tầng 1-2 nói tới; lỗi khác dùng hướng dẫn chung trong guardrails.js
       errorTypes: ["WrongAnswer"],
       tier1: {
         conceptTag: "Kiểm thử vùng biên",
         explanation:
-          "Chương trình đúng với các điểm nằm giữa khoảng nhưng sai ở một số giá trị đặc biệt. Đây là **lỗi logic ở vùng biên**. Khu vực cần xem là các điều kiện của câu lệnh rẽ nhánh.",
+          "Chương trình cho kết quả đúng với các điểm nằm giữa khoảng nhưng sai ở các mốc ranh giới và giá trị ngoài miền cho phép. Đây là **lỗi logic vùng biên** tại các điều kiện của câu lệnh rẽ nhánh.",
         socratic:
-          "Các điểm bị sai nằm ở vị trí nào so với các mốc xếp loại trong đề bài?",
+          "Các giá trị đầu vào bị báo Sai trong Bảng kiểm thử có vị trí như thế nào so với các mốc xếp loại của đề bài?",
         steps: [
-          "Đánh dấu các dòng Sai trong bảng Kiểm thử.",
-          "Đọc lại đề bài: mỗi mốc điểm thuộc về mức xếp loại nào?"
+          "Quan sát các dòng có nhãn Vùng biên bị báo Sai trong Bảng kiểm thử.",
+          "Đối chiếu từng mốc điểm trong đề bài để xác định mức xếp loại tương ứng."
         ]
       },
       tier2: {
         conceptTag: "Giá trị đúng, sai của điều kiện",
         explanation:
-          "Hãy đi qua từng điều kiện từ trên xuống với đầu vào của phản ví dụ và ghi Đúng hoặc Sai bên cạnh.",
+          "Hãy kiểm tra lần lượt từng điều kiện rẽ nhánh từ trên xuống dưới với giá trị đầu vào của phản ví dụ và ghi nhận giá trị Đúng hoặc Sai của mỗi điều kiện.",
         socratic:
-          "Với đầu vào đó, điều kiện đầu tiên cho kết quả đúng hay sai? Chương trình đi vào nhánh nào, còn đề bài muốn nhánh nào?",
+          "Với giá trị đầu vào của phản ví dụ, chương trình đi vào nhánh nào và nhánh đó khác với yêu cầu đề bài ở điểm nào?",
         steps: [
-          "Ghi Đúng hoặc Sai cho từng điều kiện, dừng ở điều kiện đúng đầu tiên.",
-          "Làm lại với một điểm nằm ngoài đoạn từ 0 đến 10."
+          "Xét từng điều kiện từ trên xuống, dừng lại ở điều kiện đúng đầu tiên.",
+          "Thực hiện tương tự với một điểm nằm ngoài đoạn từ 0 đến 10 (ví dụ 10.5)."
         ]
       },
       tier3: {
         conceptTag: "Thứ tự các nhánh trong câu lệnh rẽ nhánh",
         explanation:
-          "Python kiểm tra điều kiện từ trên xuống và chỉ thực hiện **nhánh đúng đầu tiên**, nên thứ tự các nhánh quan trọng. Mã giả:",
+          "Python kiểm tra các điều kiện rẽ nhánh từ trên xuống và chỉ thực hiện **nhánh đúng đầu tiên**, do đó cần đặt điều kiện kiểm tra miền hợp lệ trước các nhánh xếp loại. Đối chiếu với mã giả dưới đây:",
         sgkExample: `# Ví dụ SGK (ngữ cảnh khác - phân loại nhiệt độ):\nif nhiet_do >= 37.5:\n    print("Sốt")`,
         socratic:
-          "Chương trình của em thiếu nhánh nào, và điều kiện nào khác với mã giả?",
+          "Chương trình của em đang thiếu nhánh nào hoặc có điều kiện nào chưa khớp với mã giả?",
         steps: [
           "Nếu điểm nhỏ hơn 0 hoặc lớn hơn 10 thì trả về \"Không hợp lệ\".",
           "Ngược lại, nếu điểm lớn hơn hoặc bằng 8.0 thì trả về \"Giỏi\".",
@@ -151,7 +150,7 @@ print("Điểm 8.0 ->", xep_loai(8.0))
         ]
       },
       refinementFocus:
-        "Kiểm tra khả năng đọc hiểu: có thể thêm chú thích giải thích quy ước khoảng điểm và đảm bảo mọi trường hợp biên (0.0, 10.0, số âm, >10) đều được kiểm soát tường minh."
+        "Kiểm tra tính dễ đọc: có thể bổ sung chú thích ngắn giải thích quy ước các khoảng điểm và đảm bảo mọi trường hợp biên (0.0, 10.0, số âm, lớn hơn 10) đều được kiểm soát tường minh."
     }
   },
   {
@@ -184,46 +183,45 @@ print("n = 6 ->", tong_so_chan(6))
       { name: "Test vùng biên: n = -4 (số âm)", type: "boundary", args: [-4], expected: 0 }
     ],
     pedagogicalHints: {
-      // Loại lỗi mà kịch bản Tầng 1-2 nói tới; lỗi khác dùng hướng dẫn chung trong guardrails.js
       errorTypes: ["WrongAnswer"],
       tier1: {
         conceptTag: "Câu lệnh lặp với số lần biết trước",
         explanation:
-          "Chương trình đúng với một số giá trị `n` nhưng thiếu với các giá trị khác. Đây là **lỗi logic**. Khu vực cần xem là câu lệnh lặp.",
+          "Chương trình trả về đúng kết quả với một số giá trị `n` nhưng bị thiếu với các giá trị khác. Đây là **lỗi logic** nằm tại phạm vi duyệt của câu lệnh lặp `for`.",
         socratic:
-          "Những giá trị `n` cho kết quả sai có đặc điểm gì chung?",
+          "Các giá trị `n` bị báo Sai trong Bảng kiểm thử có đặc điểm chung là gì?",
         steps: [
-          "So cột Mong đợi và Thực tế: kết quả bị thiếu bao nhiêu?",
-          "Đọc lại đề bài, chú ý cụm từ \"nhỏ hơn hoặc bằng\"."
+          "So sánh cột Mong đợi và cột Thực tế trong Bảng kiểm thử để xác định giá trị bị thiếu.",
+          "Đọc lại yêu cầu đề bài, đặc biệt chú ý cụm từ \"nhỏ hơn hoặc bằng\"."
         ]
       },
       tier2: {
         conceptTag: "Dãy số do hàm range() tạo ra",
         explanation:
-          "Mở bảng Theo dõi biến và ghi lại lần lượt các giá trị mà biến `i` nhận được.",
+          "Hãy mở công cụ Theo dõi biến với phản ví dụ bên dưới và ghi lại lần lượt các giá trị mà biến `i` nhận qua từng bước lặp.",
         socratic:
-          "Giá trị cuối cùng của `i` là bao nhiêu? Đề bài cần `i` đi tới đâu?",
+          "Giá trị lớn nhất mà biến `i` nhận được trong câu lệnh lặp là bao nhiêu so với giá trị `n` của đề bài?",
         steps: [
-          "Viết dãy giá trị của `i` ra giấy.",
-          "Khoanh những số chẵn đề bài yêu cầu mà dãy chưa có."
+          "Bấm nút Theo dõi biến với trường hợp này và bấm Sau qua từng bước để ghi lại dãy giá trị của `i`.",
+          "Xác định số chẵn thuộc yêu cầu đề bài nhưng chưa xuất hiện trong dãy giá trị của `i`."
         ]
       },
       tier3: {
         conceptTag: "Cận trên của hàm range()",
         explanation:
-          "Hàm `range(đầu, cuối)` tạo dãy số bắt đầu từ `đầu` và **dừng trước** `cuối`, nên bản thân `cuối` không nằm trong dãy. Mã giả:",
+          "Hàm `range(start, stop)` sinh dãy số nguyên bắt đầu từ `start` và kết thúc tại `stop - 1` (không bao gồm `stop`). Đối chiếu với mã giả dưới đây:",
         sgkExample: `# Ví dụ SGK (ngữ cảnh khác - in các số từ 1 đến 5):\nfor k in range(1, 5 + 1):\n    print(k)`,
         socratic:
-          "Muốn dãy có cả `n` thì giá trị `cuối` phải là số nào?",
+          "Để dãy giá trị của `i` bao gồm cả `n`, giá trị cận trên truyền vào hàm `range` cần bằng bao nhiêu?",
         steps: [
-          "Đặt tổng bằng 0.",
-          "Cho `i` đi từ 1 đến hết `n`, kể cả `n`.",
+          "Khởi tạo biến tổng bằng 0.",
+          "Cho `i` duyệt từ 1 đến hết `n` (bao gồm cả `n`).",
           "Nếu `i` chia hết cho 2 thì cộng `i` vào tổng.",
-          "Hết câu lệnh lặp thì trả về tổng."
+          "Sau khi kết thúc câu lệnh lặp, trả về giá trị tổng."
         ]
       },
       refinementFocus:
-        "Sau khi đúng kết quả, có thể tối ưu vòng lặp bằng `range(2, n + 1, 2)` để không cần kiểm tra `if i % 2 == 0` ở mỗi bước, đồng thời kiểm tra biên `n < 2` rõ ràng."
+        "Sau khi đạt kết quả chính xác, có thể tối ưu câu lệnh lặp bằng `range(2, n + 1, 2)` để không cần kiểm tra `if i % 2 == 0` ở mỗi bước lặp."
     }
   },
   {
@@ -258,47 +256,45 @@ print("ƯCLN(12, 18) =", tim_ucln(12, 18))
       { name: "Test vùng biên: có số âm (-12, 18)", type: "boundary", args: [-12, 18], expected: 6 }
     ],
     pedagogicalHints: {
-      // Loại lỗi mà kịch bản Tầng 1-2 nói tới; lỗi khác dùng hướng dẫn chung trong guardrails.js
       errorTypes: ["InfiniteLoopError"],
       tier1: {
         conceptTag: "Câu lệnh lặp với số lần chưa biết trước",
         explanation:
-          "Hệ thống đã dừng chương trình vì nghi có **vòng lặp vô hạn**: điều kiện của câu lệnh `while` luôn đúng nên chương trình không kết thúc.",
+          "Hệ thống đã dừng thực thi do phát hiện **vòng lặp vô hạn**: điều kiện của câu lệnh lặp `while` luôn đúng nên chương trình không thể kết thúc.",
         socratic:
-          "Câu lệnh `while` của em dừng lại khi `m` và `n` thế nào với nhau?",
+          "Điều kiện của câu lệnh `while` chỉ dừng lại khi mối quan hệ giữa `m` và `n` thỏa mãn điều gì?",
         steps: [
-          "Mở Theo dõi biến và xem `m`, `n` thay đổi ra sao ở vài bước đầu.",
-          "Tìm bước mà từ đó `m` và `n` thôi thay đổi."
+          "Mở công cụ Theo dõi biến ở thanh dưới bảng mã và quan sát giá trị `m`, `n` trong vài bước lặp đầu tiên.",
+          "Xác định bước lặp mà từ đó giá trị `m` và `n` không còn tiến gần tới nhau."
         ]
       },
       tier2: {
         conceptTag: "Theo dõi biến trong câu lệnh lặp",
         explanation:
-          "Thuật toán trừ Euclid làm hai số nhỏ dần cho đến khi bằng nhau. Hãy nhẩm từng lượt lặp với phản ví dụ và so với bảng Theo dõi biến.",
+          "Thuật toán trừ Euclid giảm dần số lớn hơn bằng cách trừ đi số nhỏ hơn cho đến khi hai số bằng nhau. Hãy tính tay ba lượt lặp đầu tiên với phản ví dụ rồi đối chiếu với công cụ Theo dõi biến.",
         socratic:
-          "Sau lượt lặp đầu tiên, theo thuật toán thì `m` và `n` phải bằng bao nhiêu? Trong bảng, chúng bằng bao nhiêu?",
+          "Sau lượt lặp đầu tiên với phản ví dụ, giá trị thực tế của `m` và `n` trong Theo dõi biến khác với kết quả tính tay ở dòng lệnh nào?",
         steps: [
-          "Lập bảng hai cột `m`, `n` và tính tay ba lượt đầu.",
-          "Tìm dòng lệnh làm giá trị khác với bảng tính tay.",
-          "Nghĩ thêm: nếu ngay từ đầu có một số bằng 0 hoặc số âm thì sao?"
+          "Lập bảng hai cột `m`, `n` và tính tay ba lượt lặp đầu tiên theo thuật toán Euclid.",
+          "Bấm nút Theo dõi biến với trường hợp này để tìm dòng lệnh làm giá trị `m` hoặc `n` lệch khỏi bảng tính tay."
         ]
       },
       tier3: {
         conceptTag: "Thuật toán trừ Euclid",
         explanation:
-          "Ở mỗi lượt lặp, lấy **số lớn trừ số nhỏ** và giữ nguyên số nhỏ. Hai số bằng nhau thì đó là ước chung lớn nhất. Số 0 và số âm cần xử lý trước khi lặp. Mã giả:",
+          "Ở mỗi lượt lặp của thuật toán trừ Euclid, ta lấy **số lớn trừ số nhỏ** và cập nhật lại số lớn; trước khi lặp cần xử lý số âm và trường hợp có một số bằng 0. Đối chiếu với mã giả dưới đây:",
         sgkExample: `# Ví dụ SGK (ngữ cảnh khác - đếm ngược về 0):\nwhile dem > 0:\n    dem = dem - 1`,
         socratic:
-          "Bước nào của mã giả chưa có trong chương trình của em?",
+          "Bước nào trong mã giả trên chưa được thực hiện đúng trong chương trình của em?",
         steps: [
-          "Đổi `m` và `n` thành giá trị tuyệt đối của chúng.",
+          "Đổi `m` và `n` sang giá trị tuyệt đối của chúng.",
           "Nếu một số bằng 0 thì trả về số còn lại.",
           "Trong khi hai số khác nhau: lấy số lớn trừ đi số nhỏ, gán kết quả cho số lớn.",
           "Khi hai số bằng nhau thì trả về một trong hai số."
         ]
       },
       refinementFocus:
-        "Sau khi hoàn thành bằng phép trừ, em có thể cân nhắc tối ưu hiệu năng bằng thuật toán Euclid dùng phép chia lấy dư (`%`) để chạy nhanh ngay cả khi `m` và `n` rất lớn (ví dụ 1.000.000 và 1)."
+        "Sau khi hoàn thành bằng phép trừ, có thể tối ưu tốc độ thực thi bằng thuật toán Euclid dùng phép chia lấy dư (`%`) để xử lý nhanh ngay cả khi `m` và `n` rất lớn."
     }
   },
   {
@@ -333,47 +329,46 @@ print(thong_ke_diem([7.5, 8.0, 9.5, 6.0]))
       { name: "Test vùng biên: danh sách rỗng []", type: "boundary", args: [[]], expected: [0, 0] }
     ],
     pedagogicalHints: {
-      // Loại lỗi mà kịch bản Tầng 1-2 nói tới; lỗi khác dùng hướng dẫn chung trong guardrails.js
       errorTypes: ["IndexError"],
       tier1: {
         conceptTag: "Chỉ số của danh sách",
         explanation:
-          "**IndexError** nghĩa là chương trình lấy một phần tử ở chỉ số không tồn tại trong danh sách `ds_diem`.",
+          "Lỗi **IndexError** xảy ra khi chương trình truy cập một phần tử theo chỉ số vượt ngoài phạm vi hợp lệ của danh sách `ds_diem`.",
         socratic:
-          "Dòng bị báo lỗi lấy phần tử ở chỉ số nào? Danh sách lúc đó có bao nhiêu phần tử?",
+          "Dòng lệnh bị tô đỏ đang truy cập phần tử của danh sách `ds_diem` tại chỉ số nào?",
         steps: [
-          "Đọc dòng cuối của thông báo lỗi rồi tới số dòng.",
-          "Xem trường hợp kiểm thử nào gây ra lỗi."
+          "Xem số dòng lỗi ở hộp kết quả phía trên và đối chiếu với dòng được tô đỏ trên bảng mã.",
+          "Mở công cụ Theo dõi biến để kiểm tra độ dài danh sách và giá trị chỉ số trước khi phát sinh lỗi."
         ]
       },
       tier2: {
         conceptTag: "Phạm vi hợp lệ của chỉ số",
         explanation:
-          "Viết danh sách của phản ví dụ ra giấy, ghi chỉ số bên dưới từng phần tử, rồi đi theo từng lượt lặp.",
+          "Với danh sách có N phần tử, chỉ số hợp lệ chạy từ 0 đến N - 1. Hãy mở công cụ Theo dõi biến với phản ví dụ bên dưới và quan sát giá trị của biến `i` ở các bước lặp cuối.",
         socratic:
-          "Chỉ số lớn nhất hợp lệ là mấy? Biến `i` đi tới giá trị nào? Nếu danh sách không có phần tử nào thì dòng đầu tiên của hàm lấy gì?",
+          "Ở bước cuối cùng trước khi phát sinh lỗi, biến `i` nhận giá trị bao nhiêu trong khi chỉ số lớn nhất hợp lệ của danh sách là bao nhiêu?",
         steps: [
-          "Đánh dấu lượt lặp mà `i` vượt khỏi danh sách.",
-          "Chạy tay chương trình với danh sách rỗng, bắt đầu từ dòng đầu tiên của hàm."
+          "Bấm nút Theo dõi biến với trường hợp này và di chuyển tới bước cuối cùng.",
+          "Đối chiếu giá trị của `i` với số phần tử hiện có của danh sách `ds_diem`."
         ]
       },
       tier3: {
         conceptTag: "Duyệt danh sách",
         explanation:
-          "Danh sách có N phần tử thì chỉ số chạy **từ 0 đến N - 1**. Danh sách rỗng không có phần tử nào, kể cả ở chỉ số 0. Mã giả:",
+          "Danh sách có N phần tử có chỉ số chạy **từ 0 đến N - 1**; danh sách rỗng không có phần tử ở chỉ số 0 nên cần kiểm tra trước khi truy cập. Đối chiếu với mã giả dưới đây:",
         sgkExample: `# Ví dụ SGK (ngữ cảnh khác - duyệt danh sách tên):\nfor ten in ["An", "Binh"]:\n    print(ten)`,
         socratic:
-          "Chương trình của em đã làm bước đầu tiên của mã giả chưa?",
+          "Chương trình của em đã xử lý đủ trường hợp danh sách rỗng và giới hạn chỉ số theo mã giả chưa?",
         steps: [
-          "Nếu danh sách rỗng thì trả về cặp giá trị 0 và 0.",
-          "Lấy phần tử đầu tiên làm điểm cao nhất tạm thời, đặt số học sinh Giỏi bằng 0.",
+          "Nếu danh sách rỗng thì trả về cặp giá trị `(0, 0)`.",
+          "Lấy phần tử đầu tiên làm điểm cao nhất tạm thời và đặt số học sinh Giỏi bằng 0.",
           "Duyệt lần lượt từng điểm trong danh sách, không vượt quá phần tử cuối.",
-          "Điểm nào lớn hơn điểm cao nhất tạm thời thì cập nhật; điểm nào từ 8.0 trở lên thì tăng số học sinh Giỏi thêm 1.",
+          "Cập nhật điểm cao nhất nếu gặp điểm lớn hơn; tăng số học sinh Giỏi thêm 1 nếu điểm từ 8.0 trở lên.",
           "Trả về điểm cao nhất và số học sinh Giỏi."
         ]
       },
       refinementFocus:
-        "Hoàn thiện chương trình theo phong cách Pythonic: duyệt trực tiếp `for diem in ds_diem:` thay vì dùng chỉ số `i`, đặt tên biến rõ nghĩa và có chú thích giải thích dữ liệu trả về."
+        "Hoàn thiện chương trình theo phong cách Python rõ ràng hơn: duyệt trực tiếp `for diem in ds_diem:` thay vì dùng chỉ số `i`, đặt tên biến rõ nghĩa và bổ sung chú thích ngắn gọn."
     }
   },
   {
@@ -407,46 +402,45 @@ print("Mẫu:", repr(chuan_hoa_ten("nguyen van an")))
       { name: "Test vùng biên: chỉ có dấu cách", type: "boundary", args: ["     "], expected: "" }
     ],
     pedagogicalHints: {
-      // Loại lỗi mà kịch bản Tầng 1-2 nói tới; lỗi khác dùng hướng dẫn chung trong guardrails.js
       errorTypes: ["IndexError"],
       tier1: {
         conceptTag: "Tách xâu ký tự",
         explanation:
-          "**IndexError** nghĩa là chương trình lấy một ký tự ở vị trí không tồn tại. Khu vực cần xem là dòng lấy chữ cái đầu của mỗi từ.",
+          "Lỗi **IndexError** xảy ra khi chương trình truy cập ký tự ở chỉ số không tồn tại trong một phần tử của danh sách `cac_tu`.",
         socratic:
-          "Những họ tên nào gây ra lỗi? Chúng khác gì với các họ tên không gây lỗi?",
+          "Những trường hợp kiểm thử nào gây ra lỗi IndexError và điểm chung trong dữ liệu đầu vào của chúng là gì?",
         steps: [
-          "Xem trường hợp kiểm thử nào báo lỗi IndexError và trường hợp nào chỉ trả về sai kết quả.",
-          "Mở Theo dõi biến để xem danh sách `cac_tu` gồm những gì."
+          "Quan sát Bảng kiểm thử để phân biệt các trường hợp báo lỗi IndexError với các trường hợp trả về sai kết quả.",
+          "Mở công cụ Theo dõi biến để xem các phần tử bên trong danh sách `cac_tu`."
         ]
       },
       tier2: {
         conceptTag: "Phần tử rỗng sau khi tách xâu",
         explanation:
-          "Mở bảng Theo dõi biến với phản ví dụ và đếm số phần tử của `cac_tu`.",
+          "Hãy mở công cụ Theo dõi biến với phản ví dụ bên dưới và quan sát các phần tử được tạo ra trong danh sách `cac_tu` sau câu lệnh tách xâu.",
         socratic:
-          "`cac_tu` có bao nhiêu phần tử, và có đúng bằng số từ em nhìn thấy không? Phần tử thừa trông như thế nào?",
+          "Trong danh sách `cac_tu` khi chạy phản ví dụ, phần tử nào không có ký tự đầu tiên để truy cập `tu[0]`?",
         steps: [
-          "Viết từng phần tử của `cac_tu` ra giấy.",
-          "Với phần tử lạ, thử trả lời: ký tự đầu tiên của nó là gì?"
+          "Bấm nút Theo dõi biến với trường hợp này và dừng ở dòng ngay sau câu lệnh tách xâu.",
+          "Kiểm tra độ dài của từng phần tử trong danh sách `cac_tu`."
         ]
       },
       tier3: {
         conceptTag: "Tách, chuẩn hóa và ghép xâu ký tự",
         explanation:
-          "Khi có nhiều dấu cách liền nhau, tách theo đúng một dấu cách sẽ tạo ra **xâu rỗng**. Phương thức `split` gọi không kèm đối số sẽ bỏ qua mọi khoảng trắng thừa. Mã giả:",
+          "Khi xâu có nhiều dấu cách liên tiếp hoặc chỉ gồm khoảng trắng, việc tách theo một dấu cách cố định sẽ sinh ra **xâu rỗng**. Phương thức `split` không truyền đối số sẽ tự động loại bỏ mọi khoảng trắng thừa. Đối chiếu với mã giả dưới đây:",
         sgkExample: `# Ví dụ SGK (ngữ cảnh khác - tách và nối từ):\nds_tu = "tin   hoc  10".split()\nprint("-".join(ds_tu))`,
         socratic:
-          "Với xâu chỉ toàn dấu cách, sau bước đầu tiên danh sách có mấy phần tử?",
+          "Với xâu đầu vào chỉ gồm khoảng trắng, danh sách thu được sau bước đầu tiên của mã giả có bao nhiêu phần tử?",
         steps: [
-          "Tách họ tên thành danh sách các từ, bỏ hết khoảng trắng thừa.",
-          "Với mỗi từ: viết hoa chữ cái đầu, viết thường các chữ còn lại.",
+          "Tách họ tên thành danh sách các từ và loại bỏ toàn bộ khoảng trắng thừa.",
+          "Với mỗi từ: viết hoa chữ cái đầu và viết thường các chữ cái còn lại.",
           "Ghép các từ lại, giữa hai từ có đúng một dấu cách và không có dấu cách ở cuối.",
-          "Trả về xâu vừa ghép."
+          "Trả về xâu kết quả."
         ]
       },
       refinementFocus:
-        "Kiểm tra tính súc tích & chuẩn PEP 8: có thể viết docstring mô tả chức năng hàm, đặt tên biến tiếng Việt không dấu dễ hiểu và tránh nối xâu ký tự thủ công gây dư khoảng trắng cuối."
+        "Kiểm tra tính súc tích và chuẩn PEP 8: có thể bổ sung docstring mô tả chức năng hàm, đặt tên biến rõ nghĩa và tránh nối xâu thủ công gây dư khoảng trắng ở cuối."
     }
   }
 ];
