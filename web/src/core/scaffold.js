@@ -15,7 +15,7 @@ export const PHASES = [
   { id: "run", label: "Chạy thử" },
   { id: "fix", label: "Tìm lỗi, tự sửa" },
   { id: "refine", label: "Hoàn thiện" },
-  { id: "reflect", label: "Phản tư" }
+  { id: "reflect", label: "Ghi chú" }
 ];
 
 export const MAX_SOCRATIC_CHARS = 150;
@@ -137,20 +137,20 @@ export function nextStep(progress) {
   if (phase === "done") {
     return {
       title: "Hoàn thành bài tập",
-      body: "Chương trình đã đạt toàn bộ trường hợp kiểm thử và nhật ký phản tư đã được lưu.",
+      body: "Chương trình đã đạt toàn bộ trường hợp kiểm thử và ghi chú bài học đã được lưu.",
       focus: "next"
     };
   }
   if (phase === "reflect") {
     return p.hints[4]
       ? {
-          title: "Hoàn thành nhật ký phản tư",
+          title: "Viết ghi chú bài học",
           body: "Ghi lại nguyên nhân lỗi và cách kiểm tra lần sau. Bài tập được tính hoàn thành sau bước này.",
           focus: "reflection"
         }
       : {
           title: "Đạt 100% kiểm thử — Rà soát và hoàn thiện mã",
-          body: "Mở bước Hoàn thiện để xem điểm Rubric và tối ưu mã nguồn, sau đó viết nhật ký phản tư.",
+          body: "Mở bước Hoàn thiện để xem điểm Rubric và tối ưu mã nguồn, sau đó viết ghi chú bài học.",
           focus: "tier4"
         };
   }

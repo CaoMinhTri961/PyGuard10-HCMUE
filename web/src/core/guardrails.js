@@ -33,9 +33,9 @@ export const TIER_META = {
   },
   4: {
     id: 4,
-    shortName: "Tầng 4: Hoàn thiện & Phản tư",
-    fullName: "Tầng 4 – Hoàn thiện chương trình (≥ 80% test), PEP 8 & Phản tư",
-    ruleSummary: "Mở khi đạt từ 80% bộ kiểm thử trở lên: xử lý biên còn sót, tối ưu mã & Nhật ký phản tư."
+    shortName: "Tầng 4: Hoàn thiện & Ghi chú",
+    fullName: "Tầng 4 – Hoàn thiện chương trình (≥ 80% kiểm thử), PEP 8 & Ghi chú bài học",
+    ruleSummary: "Mở khi đạt từ 80% bộ kiểm thử trở lên: xử lý biên còn sót, tối ưu mã & Ghi chú bài học."
   }
 };
 
@@ -165,9 +165,9 @@ export function buildInjectionBlockedResponse({ exercise, tier, studentQuestion,
     headline: "Trợ lý không viết hộ mã lời giải",
     explanation: `Câu hỏi vừa rồi ("${preview}") có dấu hiệu nhờ viết hộ bài hoặc vượt quy tắc (${reason}). PyGuard 10 chỉ gợi ý từng bước để em tự hiểu lỗi và tự sửa chương trình.`,
     socratic_question:
-      "Thay vì nhờ viết hộ, em hãy nói ngắn gọn: em đang vướng ở dòng lệnh nào hoặc kết quả kiểm thử nào khác với dự đoán của em?",
+      "Dòng lệnh hoặc trường hợp kiểm thử nào đang cho kết quả khác với dự đoán của em?",
     action_steps: [
-      "Xóa câu yêu cầu viết hộ trong ô thắc mắc và đặt câu hỏi cụ thể về dòng lệnh hoặc lỗi em gặp.",
+      "Xóa yêu cầu viết hộ trong ô Nội dung cần giải thích thêm và đặt câu hỏi cụ thể về dòng lệnh hoặc lỗi gặp phải.",
       "Mở lại đúng bước gợi ý hiện tại để xem giải thích lỗi, câu hỏi truy vết hoặc mã giả."
     ],
     concept_tag: `Hỗ trợ tự học – ${exercise.topic}`,
@@ -214,11 +214,11 @@ ${tier2Branch}
 - Trình bày các bước sửa lỗi bằng MÃ GIẢ TIẾNG VIỆT (pseudocode) rõ ràng từng bước để học sinh tự viết thành lệnh Python.
 - ĐƯỢC PHÉP điền trường "sgk_example": tối đa 1 ví dụ minh họa cú pháp Python (TỐI ĐA 3 DÒNG) ở một NGỮ CẢNH KHÁC HOÀN TOÀN đề bài hiện tại (tuyệt đối KHÔNG chứa tên hàm '${exercise.functionName}' hay lời giải bài này).
 - NGHIÊM CẤM: Không sinh đoạn mã Python giải trực tiếp bài tập hiện tại.`,
-    4: `MỤC TIÊU TẦNG 4 (HOÀN THIỆN CHƯƠNG TRÌNH ≥ 80% TEST & PHẢN TƯ):
+    4: `MỤC TIÊU TẦNG 4 (HOÀN THIỆN CHƯƠNG TRÌNH ≥ 80% KIỂM THỬ & GHI CHÚ BÀI HỌC):
 - Nhận xét chất lượng mã nguồn ở mức trình độ lớp 10 bằng văn viết chuẩn mực:
-  + Nếu chưa đạt 100% bộ dữ liệu kiểm thử (đạt 80%–<100%): ưu tiên gợi ý cách xử lý nốt các trường hợp chưa đạt (không viết nguyên hàm thay học sinh).
-  + Nếu đã đạt 100%: nhận xét ưu điểm và gợi ý 2–3 cải tiến cụ thể theo 4 tiêu chí hoàn thiện (xử lý biên, rút gọn nhánh if / vòng lặp thừa, đặt tên biến chuẩn PEP 8, chú thích ngắn gọn).
-- Đề xuất đúng 1 câu hỏi phản tư để học sinh đúc kết bài học trong Nhật ký phản tư.
+  + Nếu chưa đạt 100% bộ dữ liệu kiểm thử (đạt 80%–<100%): ưu tiên gợi ý cách xử lý các trường hợp chưa đạt (không viết nguyên hàm thay học sinh).
+  + Nếu đã đạt 100%: nêu 1–3 gợi ý cải tiến cụ thể theo 4 tiêu chí hoàn thiện (xử lý biên, rút gọn nhánh if / vòng lặp thừa, đặt tên biến chuẩn PEP 8, chú thích ngắn gọn); không đưa câu khen chung chung vào mảng refinement_tips.
+- Đề xuất đúng 1 câu hỏi ngắn gọn để học sinh tổng kết vào mục Ghi chú bài học.
 - LƯU Ý: Giữ đúng trình độ Chủ đề F Tin học 10 (tránh dùng regex, lambda, list comprehension quá phức tạp).`
   };
 
@@ -362,9 +362,9 @@ export function enforcePedagogicalGuardrail(
     allOutText.includes("QUY CHUẨN THUẬT NGỮ BẮT BUỘC");
 
   if (leakedCanary) {
-    safe.headline = "Đã giữ lại phản hồi chưa phù hợp";
+    safe.headline = "Phản hồi chưa phù hợp đã được lọc";
     safe.explanation =
-      "Phản hồi vừa rồi từ mô hình AI chưa đáp ứng quy chuẩn sư phạm nên hệ thống đã tự động giữ lại. Em hãy quan sát thông báo lỗi, Bảng kiểm thử rồi mở lại gợi ý.";
+      "Phản hồi từ mô hình AI chưa đáp ứng quy chuẩn sư phạm nên hệ thống đã tự động lọc bỏ. Hãy quan sát thông báo lỗi và Bảng kiểm thử rồi mở lại gợi ý.";
     safe.socratic_question =
       "Dựa trên kết quả kiểm thử và dòng lệnh bị báo lỗi, bước xử lý nào trong chương trình đang khác với yêu cầu đề bài?";
     safe.action_steps = [
@@ -572,7 +572,7 @@ export function generateOfflinePedagogicalResponse({ exercise, evalResult, tier,
           ? `Hoàn thiện cấu trúc và tính dễ đọc`
           : `Đạt ${passPct}% bộ kiểm thử – Gợi ý xử lý ${remainLabel} và tối ưu mã`,
         explanation: allPassed
-          ? `Chương trình đã vượt qua 100% trường hợp kiểm thử thường và vùng biên. Em hãy xem các đề xuất tối ưu cấu trúc câu lệnh, đặt tên biến theo chuẩn PEP 8 và hoàn thành Nhật ký phản tư.`
+          ? `Chương trình đã vượt qua 100% trường hợp kiểm thử thường và vùng biên. Em hãy xem các đề xuất tối ưu cấu trúc câu lệnh, đặt tên biến theo chuẩn PEP 8 và viết Ghi chú bài học.`
           : `Chương trình đã đạt ${evalResult.passed_count}/${evalResult.total_count} trường hợp kiểm thử (${passPct}%). Hãy ưu tiên xử lý ${remainLabel} chưa đạt rồi rà soát mã nguồn theo 4 tiêu chí dưới đây.`,
         socratic_question: allPassed
           ? "Nếu người khác đọc chương trình này, em có thể rút gọn câu lệnh nào hoặc bổ sung chú thích ở đâu để mã nguồn rõ ràng hơn?"
@@ -583,7 +583,7 @@ export function generateOfflinePedagogicalResponse({ exercise, evalResult, tier,
           allPassed
             ? "Rà soát tên biến rõ nghĩa, loại bỏ câu lệnh dư thừa và bổ sung 1–2 chú thích ngắn (#)."
             : `Bổ sung xử lý cho ${remainLabel} chưa đạt rồi nhấn Chạy & Kiểm thử để đạt 100%.`,
-          "Hoàn thành Nhật ký phản tư ở bước Phản tư để tổng kết bài học rút ra."
+          "Hoàn thành mục Ghi chú bài học ở bước Ghi chú để tổng kết bài học rút ra."
         ],
         concept_tag: `Hoàn thiện & Tối ưu chương trình – ${exercise.topic}`,
         refinement_tips: tips
@@ -827,7 +827,7 @@ const ERROR_GUIDANCE = {
       explanation: "Hãy tính tay từng bước theo trình tự thực hiện của chương trình với dữ liệu đầu vào của phản ví dụ nhỏ nhất.",
       socratic: "Từ dòng lệnh nào giá trị biến trong công cụ Theo dõi biến bắt đầu khác với kết quả tính tay của em?",
       steps: [
-        "Mở công cụ Theo dõi biến và dự đoán giá trị biến trước mỗi lần bấm Sau.",
+        "Mở công cụ Theo dõi biến và dự đoán giá trị biến trước mỗi lần nhấn Sau.",
         "Dừng lại tại dòng lệnh đầu tiên xuất hiện sự chênh lệch."
       ]
     }

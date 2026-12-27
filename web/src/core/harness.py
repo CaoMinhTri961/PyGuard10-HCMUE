@@ -112,7 +112,7 @@ def _analyze_code_quality(code, target_fn_name, all_passed, passed_ratio, test_r
     meaningful_vars = [v for v in custom_vars if len(v) >= 2]
     if custom_vars and len(meaningful_vars) == 0:
         style_pts -= 0.4
-        feedback.append("Nên đặt tên biến có ý nghĩa (VD: tong_chan, diem_max) thay vì chỉ dùng 1 chữ cái.")
+        feedback.append("Nên đặt tên biến có ý nghĩa (ví dụ: tong_chan, diem_max) thay vì chỉ dùng 1 chữ cái.")
     style_pts = max(0.0, round(style_pts, 1))
 
     if len(comment_lines) >= 2 or has_docstring:
@@ -125,9 +125,6 @@ def _analyze_code_quality(code, target_fn_name, all_passed, passed_ratio, test_r
         feedback.append("Chưa có chú thích (#) hoặc docstring giải thích ý tưởng thuật toán.")
 
     score_readability = round(style_pts + comment_pts, 1)
-
-    if all_passed and not feedback:
-        feedback.append("Chương trình đã vượt qua 100% trường hợp kiểm thử thường và vùng biên, cấu trúc rõ ràng và dễ đọc.")
 
     total = min(10.0, round(score_correctness + score_boundary + score_structure + score_readability, 1))
     return {
@@ -295,7 +292,7 @@ def evaluate_student_code(code, target_fn_name, test_cases_json):
                 def_steps[0] += 1
                 if def_steps[0] > MAX_STEPS:
                     raise InfiniteLoopError(
-                        f"Khởi tạo mức đầu vượt quá {MAX_STEPS} bước (nghi ngờ vòng lặp vô hạn)."
+                        f"Đoạn mã ở mức toàn cục vượt quá {MAX_STEPS} bước (nghi ngờ vòng lặp vô hạn)."
                     )
             return _def_guard
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):

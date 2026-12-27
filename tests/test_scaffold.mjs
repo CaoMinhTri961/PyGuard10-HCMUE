@@ -191,7 +191,7 @@ test("logger statistics belong to the current student on a shared computer", () 
 });
 
 test("all offline hints (Tiers 1-4) use formal written Vietnamese, single focus question, and never mention Theo dõi biến on SYNTAX_ERR", () => {
-  const colloquial = /đóng vai|nhẩm|là mấy|thôi thay đổi|hai, ba|phần tử lạ|số 6 đang chia cho|soi lại|sạch sẽ|chốt bài|bạn ấy|xử lý nốt|tuyệt vời!|ra sao|thế nào với nhau/i;
+  const colloquial = /đóng vai|nhẩm|là mấy|thôi thay đổi|hai, ba|phần tử lạ|số 6 đang chia cho|soi lại|sạch sẽ|chốt bài|bạn ấy|xử lý nốt|tuyệt vời|ra sao|thế nào với nhau|nhật ký phản tư|bước phản tư|bấm nút|bấm sau|nhé\?|đang vướng|ô thắc mắc/i;
   const errorTypes = ["SyntaxError", "IndentationError", "NameError", "TypeError", "ZeroDivisionError", "IndexError", "InfiniteLoopError", "WrongAnswer"];
   for (const ex of EXERCISES) {
     for (const errType of errorTypes) {

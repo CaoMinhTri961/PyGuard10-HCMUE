@@ -22,7 +22,7 @@ export function AISource() {
   return (
     <article>
       <h1>Nguồn AI</h1>
-      <p className="lead">Chọn nơi viết gợi ý. Mọi nguồn đều đi qua hàng rào 3 lớp nên không đưa sẵn lời giải.</p>
+      <p className="lead">Chọn nguồn tạo gợi ý. Mọi nguồn đều đi qua hàng rào 3 lớp nên không đưa sẵn lời giải.</p>
       <form className="form" onSubmit={(e) => { e.preventDefault(); updateSettings(draft); showToast("Đã lưu nguồn AI."); }}>
         <fieldset>
           <legend className="sr-only">Nguồn gợi ý</legend>

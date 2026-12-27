@@ -27,11 +27,11 @@ def tinh_dtb(tx, gk, ck)
 print("Kết quả mẫu:", tinh_dtb(8, 7.5, 9))
 `,
     testCases: [
-      { name: "Test thường 1", type: "normal", args: [8, 7.5, 9], expected: 8.3 },
-      { name: "Test thường 2", type: "normal", args: [10, 10, 10], expected: 10.0 },
-      { name: "Test biên: điểm 0", type: "boundary", args: [0, 0, 0], expected: 0.0 },
-      { name: "Test biên: điểm không hợp lệ (>10)", type: "boundary", args: [8, 11, 7], expected: -1 },
-      { name: "Test biên: điểm âm (<0)", type: "boundary", args: [-1, 8, 9], expected: -1 }
+      { name: "Kiểm thử thường 1", type: "normal", args: [8, 7.5, 9], expected: 8.3 },
+      { name: "Kiểm thử thường 2", type: "normal", args: [10, 10, 10], expected: 10.0 },
+      { name: "Kiểm thử vùng biên: điểm 0", type: "boundary", args: [0, 0, 0], expected: 0.0 },
+      { name: "Kiểm thử vùng biên: điểm không hợp lệ (>10)", type: "boundary", args: [8, 11, 7], expected: -1 },
+      { name: "Kiểm thử vùng biên: điểm âm (<0)", type: "boundary", args: [-1, 8, 9], expected: -1 }
     ],
     pedagogicalHints: {
       // Loại lỗi mà kịch bản Tầng 1-2 nói tới; lỗi khác dùng hướng dẫn chung trong guardrails.js
@@ -73,7 +73,7 @@ print("Kết quả mẫu:", tinh_dtb(8, 7.5, 9))
         ]
       },
       refinementFocus:
-        "Kiểm tra xem có thể viết điều kiện hợp lệ gọn hơn bằng phép so sánh liên tiếp (`0 <= diem <= 10`) hoặc dùng biến trung gian rõ nghĩa kèm chú thích ngắn gọn."
+        "Có thể viết gọn điều kiện kiểm tra miền điểm bằng phép so sánh liên tiếp (`0 <= diem <= 10`) hoặc dùng biến trung gian rõ nghĩa kèm chú thích ngắn gọn."
     }
   },
   {
@@ -102,13 +102,13 @@ def xep_loai(dtb):
 print("Điểm 8.0 ->", xep_loai(8.0))
 `,
     testCases: [
-      { name: "Test thường: 8.5 (Giỏi)", type: "normal", args: [8.5], expected: "Giỏi" },
-      { name: "Test thường: 7.0 (Khá)", type: "normal", args: [7.0], expected: "Khá" },
-      { name: "Test vùng biên: đúng 8.0", type: "boundary", args: [8.0], expected: "Giỏi" },
-      { name: "Test vùng biên: đúng 6.5", type: "boundary", args: [6.5], expected: "Khá" },
-      { name: "Test vùng biên: đúng 5.0", type: "boundary", args: [5.0], expected: "Trung bình" },
-      { name: "Test vùng biên: điểm 10.5", type: "boundary", args: [10.5], expected: "Không hợp lệ" },
-      { name: "Test vùng biên: điểm -0.5", type: "boundary", args: [-0.5], expected: "Không hợp lệ" }
+      { name: "Kiểm thử thường: 8.5 (Giỏi)", type: "normal", args: [8.5], expected: "Giỏi" },
+      { name: "Kiểm thử thường: 7.0 (Khá)", type: "normal", args: [7.0], expected: "Khá" },
+      { name: "Kiểm thử vùng biên: đúng 8.0", type: "boundary", args: [8.0], expected: "Giỏi" },
+      { name: "Kiểm thử vùng biên: đúng 6.5", type: "boundary", args: [6.5], expected: "Khá" },
+      { name: "Kiểm thử vùng biên: đúng 5.0", type: "boundary", args: [5.0], expected: "Trung bình" },
+      { name: "Kiểm thử vùng biên: điểm 10.5", type: "boundary", args: [10.5], expected: "Không hợp lệ" },
+      { name: "Kiểm thử vùng biên: điểm -0.5", type: "boundary", args: [-0.5], expected: "Không hợp lệ" }
     ],
     pedagogicalHints: {
       errorTypes: ["WrongAnswer"],
@@ -150,7 +150,7 @@ print("Điểm 8.0 ->", xep_loai(8.0))
         ]
       },
       refinementFocus:
-        "Kiểm tra tính dễ đọc: có thể bổ sung chú thích ngắn giải thích quy ước các khoảng điểm và đảm bảo mọi trường hợp biên (0.0, 10.0, số âm, lớn hơn 10) đều được kiểm soát tường minh."
+        "Bổ sung chú thích ngắn giải thích quy ước các khoảng điểm và đảm bảo mọi trường hợp biên (0.0, 10.0, số âm, lớn hơn 10) đều được kiểm soát tường minh."
     }
   },
   {
@@ -176,11 +176,11 @@ def tong_so_chan(n):
 print("n = 6 ->", tong_so_chan(6))
 `,
     testCases: [
-      { name: "Test thường: n = 5 (2+4)", type: "normal", args: [5], expected: 6 },
-      { name: "Test vùng biên: n = 6 (n chẵn)", type: "boundary", args: [6], expected: 12 },
-      { name: "Test vùng biên: n = 2", type: "boundary", args: [2], expected: 2 },
-      { name: "Test vùng biên: n = 1", type: "boundary", args: [1], expected: 0 },
-      { name: "Test vùng biên: n = -4 (số âm)", type: "boundary", args: [-4], expected: 0 }
+      { name: "Kiểm thử thường: n = 5 (2+4)", type: "normal", args: [5], expected: 6 },
+      { name: "Kiểm thử vùng biên: n = 6 (n chẵn)", type: "boundary", args: [6], expected: 12 },
+      { name: "Kiểm thử vùng biên: n = 2", type: "boundary", args: [2], expected: 2 },
+      { name: "Kiểm thử vùng biên: n = 1", type: "boundary", args: [1], expected: 0 },
+      { name: "Kiểm thử vùng biên: n = -4 (số âm)", type: "boundary", args: [-4], expected: 0 }
     ],
     pedagogicalHints: {
       errorTypes: ["WrongAnswer"],
@@ -202,7 +202,7 @@ print("n = 6 ->", tong_so_chan(6))
         socratic:
           "Giá trị lớn nhất mà biến `i` nhận được trong câu lệnh lặp là bao nhiêu so với giá trị `n` của đề bài?",
         steps: [
-          "Bấm nút Theo dõi biến với trường hợp này và bấm Sau qua từng bước để ghi lại dãy giá trị của `i`.",
+          "Nhấn nút Theo dõi biến với trường hợp này và nhấn Sau qua từng bước để ghi lại dãy giá trị của `i`.",
           "Xác định số chẵn thuộc yêu cầu đề bài nhưng chưa xuất hiện trong dãy giá trị của `i`."
         ]
       },
@@ -221,7 +221,7 @@ print("n = 6 ->", tong_so_chan(6))
         ]
       },
       refinementFocus:
-        "Sau khi đạt kết quả chính xác, có thể tối ưu câu lệnh lặp bằng `range(2, n + 1, 2)` để không cần kiểm tra `if i % 2 == 0` ở mỗi bước lặp."
+        "Có thể tối ưu câu lệnh lặp bằng `range(2, n + 1, 2)` để không cần kiểm tra `if i % 2 == 0` ở mỗi bước lặp."
     }
   },
   {
@@ -248,12 +248,12 @@ def tim_ucln(m, n):
 print("ƯCLN(12, 18) =", tim_ucln(12, 18))
 `,
     testCases: [
-      { name: "Test thường 1: (12, 18)", type: "normal", args: [12, 18], expected: 6 },
-      { name: "Test thường 2: (15, 25)", type: "normal", args: [15, 25], expected: 5 },
-      { name: "Test thường 3: nguyên tố cùng nhau (7, 13)", type: "normal", args: [7, 13], expected: 1 },
-      { name: "Test vùng biên: hai số bằng nhau (9, 9)", type: "boundary", args: [9, 9], expected: 9 },
-      { name: "Test vùng biên: có số 0 (0, 8)", type: "boundary", args: [0, 8], expected: 8 },
-      { name: "Test vùng biên: có số âm (-12, 18)", type: "boundary", args: [-12, 18], expected: 6 }
+      { name: "Kiểm thử thường 1: (12, 18)", type: "normal", args: [12, 18], expected: 6 },
+      { name: "Kiểm thử thường 2: (15, 25)", type: "normal", args: [15, 25], expected: 5 },
+      { name: "Kiểm thử thường 3: nguyên tố cùng nhau (7, 13)", type: "normal", args: [7, 13], expected: 1 },
+      { name: "Kiểm thử vùng biên: hai số bằng nhau (9, 9)", type: "boundary", args: [9, 9], expected: 9 },
+      { name: "Kiểm thử vùng biên: có số 0 (0, 8)", type: "boundary", args: [0, 8], expected: 8 },
+      { name: "Kiểm thử vùng biên: có số âm (-12, 18)", type: "boundary", args: [-12, 18], expected: 6 }
     ],
     pedagogicalHints: {
       errorTypes: ["InfiniteLoopError"],
@@ -262,7 +262,7 @@ print("ƯCLN(12, 18) =", tim_ucln(12, 18))
         explanation:
           "Hệ thống đã dừng thực thi do phát hiện **vòng lặp vô hạn**: điều kiện của câu lệnh lặp `while` luôn đúng nên chương trình không thể kết thúc.",
         socratic:
-          "Điều kiện của câu lệnh `while` chỉ dừng lại khi mối quan hệ giữa `m` và `n` thỏa mãn điều gì?",
+          "Câu lệnh lặp `while` chỉ kết thúc khi `m` và `n` thỏa mãn điều kiện nào?",
         steps: [
           "Mở công cụ Theo dõi biến ở thanh dưới bảng mã và quan sát giá trị `m`, `n` trong vài bước lặp đầu tiên.",
           "Xác định bước lặp mà từ đó giá trị `m` và `n` không còn tiến gần tới nhau."
@@ -276,7 +276,7 @@ print("ƯCLN(12, 18) =", tim_ucln(12, 18))
           "Sau lượt lặp đầu tiên với phản ví dụ, giá trị thực tế của `m` và `n` trong Theo dõi biến khác với kết quả tính tay ở dòng lệnh nào?",
         steps: [
           "Lập bảng hai cột `m`, `n` và tính tay ba lượt lặp đầu tiên theo thuật toán Euclid.",
-          "Bấm nút Theo dõi biến với trường hợp này để tìm dòng lệnh làm giá trị `m` hoặc `n` lệch khỏi bảng tính tay."
+          "Nhấn nút Theo dõi biến với trường hợp này để tìm dòng lệnh làm giá trị `m` hoặc `n` lệch khỏi bảng tính tay."
         ]
       },
       tier3: {
@@ -294,7 +294,7 @@ print("ƯCLN(12, 18) =", tim_ucln(12, 18))
         ]
       },
       refinementFocus:
-        "Sau khi hoàn thành bằng phép trừ, có thể tối ưu tốc độ thực thi bằng thuật toán Euclid dùng phép chia lấy dư (`%`) để xử lý nhanh ngay cả khi `m` và `n` rất lớn."
+        "Có thể tối ưu tốc độ thực thi bằng thuật toán Euclid dùng phép chia lấy dư (`%`) để xử lý nhanh ngay cả khi `m` và `n` rất lớn."
     }
   },
   {
@@ -323,10 +323,10 @@ def thong_ke_diem(ds_diem):
 print(thong_ke_diem([7.5, 8.0, 9.5, 6.0]))
 `,
     testCases: [
-      { name: "Test thường 1", type: "normal", args: [[7.5, 8.0, 9.5, 6.0]], expected: [9.5, 2] },
-      { name: "Test thường 2: không ai giỏi", type: "normal", args: [[5.0, 6.5, 7.9]], expected: [7.9, 0] },
-      { name: "Test vùng biên: danh sách 1 phần tử", type: "boundary", args: [[8.0]], expected: [8.0, 1] },
-      { name: "Test vùng biên: danh sách rỗng []", type: "boundary", args: [[]], expected: [0, 0] }
+      { name: "Kiểm thử thường 1", type: "normal", args: [[7.5, 8.0, 9.5, 6.0]], expected: [9.5, 2] },
+      { name: "Kiểm thử thường 2: không ai giỏi", type: "normal", args: [[5.0, 6.5, 7.9]], expected: [7.9, 0] },
+      { name: "Kiểm thử vùng biên: danh sách 1 phần tử", type: "boundary", args: [[8.0]], expected: [8.0, 1] },
+      { name: "Kiểm thử vùng biên: danh sách rỗng []", type: "boundary", args: [[]], expected: [0, 0] }
     ],
     pedagogicalHints: {
       errorTypes: ["IndexError"],
@@ -348,7 +348,7 @@ print(thong_ke_diem([7.5, 8.0, 9.5, 6.0]))
         socratic:
           "Ở bước cuối cùng trước khi phát sinh lỗi, biến `i` nhận giá trị bao nhiêu trong khi chỉ số lớn nhất hợp lệ của danh sách là bao nhiêu?",
         steps: [
-          "Bấm nút Theo dõi biến với trường hợp này và di chuyển tới bước cuối cùng.",
+          "Nhấn nút Theo dõi biến với trường hợp này và di chuyển tới bước cuối cùng.",
           "Đối chiếu giá trị của `i` với số phần tử hiện có của danh sách `ds_diem`."
         ]
       },
@@ -368,7 +368,7 @@ print(thong_ke_diem([7.5, 8.0, 9.5, 6.0]))
         ]
       },
       refinementFocus:
-        "Hoàn thiện chương trình theo phong cách Python rõ ràng hơn: duyệt trực tiếp `for diem in ds_diem:` thay vì dùng chỉ số `i`, đặt tên biến rõ nghĩa và bổ sung chú thích ngắn gọn."
+        "Có thể duyệt trực tiếp `for diem in ds_diem:` thay vì dùng chỉ số `i`, đặt tên biến rõ nghĩa và bổ sung chú thích ngắn gọn."
     }
   },
   {
@@ -395,11 +395,11 @@ def chuan_hoa_ten(ho_ten):
 print("Mẫu:", repr(chuan_hoa_ten("nguyen van an")))
 `,
     testCases: [
-      { name: "Test thường: viết thường chuẩn", type: "normal", args: ["nguyen van an"], expected: "Nguyen Van An" },
-      { name: "Test thường: lẫn chữ HOA/thường", type: "normal", args: ["tRan tHI bIcH"], expected: "Tran Thi Bich" },
-      { name: "Test vùng biên: dư nhiều dấu cách", type: "boundary", args: ["   le   van   cuong  "], expected: "Le Van Cuong" },
-      { name: "Test vùng biên: xâu rỗng", type: "boundary", args: [""], expected: "" },
-      { name: "Test vùng biên: chỉ có dấu cách", type: "boundary", args: ["     "], expected: "" }
+      { name: "Kiểm thử thường: viết thường chuẩn", type: "normal", args: ["nguyen van an"], expected: "Nguyen Van An" },
+      { name: "Kiểm thử thường: lẫn chữ HOA/thường", type: "normal", args: ["tRan tHI bIcH"], expected: "Tran Thi Bich" },
+      { name: "Kiểm thử vùng biên: dư nhiều dấu cách", type: "boundary", args: ["   le   van   cuong  "], expected: "Le Van Cuong" },
+      { name: "Kiểm thử vùng biên: xâu rỗng", type: "boundary", args: [""], expected: "" },
+      { name: "Kiểm thử vùng biên: chỉ có dấu cách", type: "boundary", args: ["     "], expected: "" }
     ],
     pedagogicalHints: {
       errorTypes: ["IndexError"],
@@ -421,7 +421,7 @@ print("Mẫu:", repr(chuan_hoa_ten("nguyen van an")))
         socratic:
           "Trong danh sách `cac_tu` khi chạy phản ví dụ, phần tử nào không có ký tự đầu tiên để truy cập `tu[0]`?",
         steps: [
-          "Bấm nút Theo dõi biến với trường hợp này và dừng ở dòng ngay sau câu lệnh tách xâu.",
+          "Nhấn nút Theo dõi biến với trường hợp này và dừng ở dòng ngay sau câu lệnh tách xâu.",
           "Kiểm tra độ dài của từng phần tử trong danh sách `cac_tu`."
         ]
       },
@@ -440,7 +440,7 @@ print("Mẫu:", repr(chuan_hoa_ten("nguyen van an")))
         ]
       },
       refinementFocus:
-        "Kiểm tra tính súc tích và chuẩn PEP 8: có thể bổ sung docstring mô tả chức năng hàm, đặt tên biến rõ nghĩa và tránh nối xâu thủ công gây dư khoảng trắng ở cuối."
+        "Bổ sung docstring mô tả chức năng hàm, đặt tên biến rõ nghĩa theo chuẩn PEP 8 và tránh nối xâu thủ công gây dư khoảng trắng ở cuối."
     }
   }
 ];

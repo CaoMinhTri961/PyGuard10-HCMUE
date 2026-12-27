@@ -133,6 +133,7 @@ class TestPyodideHarness(unittest.TestCase):
         self.assertEqual(res["quality"]["scale"], 10)
         self.assertEqual(res["quality"]["total"], 10.0)
         self.assertEqual(res["quality"]["breakdown"], {"correctness": 4.0, "boundary": 2.0, "structure": 2.0, "readability": 2.0})
+        self.assertEqual(res["quality"]["feedback"], [])
         self.assertIsNone(res["minimal_counterexample"])
 
     def test_rubric_does_not_penalize_exercise_param_names(self):

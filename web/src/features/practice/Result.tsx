@@ -34,11 +34,11 @@ export function TestTable({ rows }: { rows: (TestCase | TestResult)[] }) {
   );
 }
 
-const TITLES: Record<string, string> = { syntax: "Lỗi cú pháp", runtime: "Lỗi khi chạy", logic: "Kết quả chưa đúng" };
+const TITLES: Record<string, string> = { syntax: "Lỗi cú pháp", runtime: "Lỗi thực thi", logic: "Kết quả chưa đúng" };
 
 export function Result({ result: r, stale }: { result: EvalResult; stale: boolean }) {
   const tone = r.all_passed ? "ok" : r.refinement_unlocked ? "warn" : "bad";
-  const title = r.all_passed ? "Đúng tất cả" : r.refinement_unlocked ? "Gần đúng" : TITLES[r.error_category] ?? "Còn lỗi";
+  const title = r.all_passed ? "Đạt toàn bộ kiểm thử" : r.refinement_unlocked ? "Đạt trên 80% kiểm thử" : TITLES[r.error_category] ?? "Còn lỗi";
   const trace = r.traceback.trimEnd().split("\n");
   const last = trace.pop();
   const rows = r.test_results;
@@ -55,7 +55,7 @@ export function Result({ result: r, stale }: { result: EvalResult; stale: boolea
         </p>
       </div>
       {!r.all_passed && r.traceback && <p className="result__error"><code>{last}</code></p>}
-      {stale && <p className="small">Em đã sửa mã sau lần chạy này. Chạy lại để cập nhật.</p>}
+      {stale && <p className="small">Mã nguồn đã thay đổi sau lần chạy gần nhất. Nhấn Chạy &amp; Kiểm thử để cập nhật kết quả.</p>}
 
       {rows.length > 0 && (
         <details key={r.ast_signature} open={!r.all_passed}>
@@ -65,7 +65,7 @@ export function Result({ result: r, stale }: { result: EvalResult; stale: boolea
       )}
       {(trace.length > 0 && !r.all_passed) || r.stdout ? (
         <details key={`tb-${r.ast_signature}-${r.error_category}`} open={r.error_category === "syntax"}>
-          <summary>{r.traceback && !r.all_passed ? "Toàn bộ thông báo của Python" : "Màn hình in ra"}</summary>
+          <summary>{r.traceback && !r.all_passed ? "Toàn bộ thông báo của Python" : "Kết quả in ra"}</summary>
           {r.traceback && !r.all_passed && <pre className="console">{r.traceback.trimEnd()}</pre>}
           {r.stdout && <pre className="console">{r.stdout.trimEnd()}</pre>}
         </details>

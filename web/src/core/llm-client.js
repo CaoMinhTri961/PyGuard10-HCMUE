@@ -237,7 +237,7 @@ function parseStrictJSON(rawText) {
     return {
       headline: "Gợi ý từ Trợ lý AI",
       explanation: cleaned || "Không nhận được nội dung phản hồi hợp lệ từ mô hình.",
-      socratic_question: "Em hãy đối chiếu lại lỗi báo đỏ và thử chạy kiểm thử lại nhé?",
+      socratic_question: "Dòng lệnh bị tô đỏ đang có điểm nào khác với yêu cầu đề bài?",
       action_steps: [],
       refinement_tips: []
     };

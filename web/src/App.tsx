@@ -45,7 +45,7 @@ export function App() {
             <a className="btn btn--primary" href="#thuc-hanh">Vào bài thực hành</a>
           ) : (
             <>
-              <Button variant="quiet" title={`Mã học sinh: ${studentId} (bấm để đổi)`} aria-label={`Học sinh ${studentId}. Đổi mã học sinh`} onClick={() => setEditingStudent(true)}>
+              <Button variant="quiet" title={`Mã học sinh: ${studentId} (nhấn để đổi)`} aria-label={`Học sinh ${studentId}. Đổi mã học sinh`} onClick={() => setEditingStudent(true)}>
                 <UserRound size={18} /><span className="topbar__label">{studentId}</span>
               </Button>
               <a className="btn btn--quiet" href="#nhat-ky" title="Mở khu vực giáo viên" aria-label="Khu vực giáo viên">

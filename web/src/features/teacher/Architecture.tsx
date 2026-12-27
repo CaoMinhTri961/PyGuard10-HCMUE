@@ -13,7 +13,7 @@ const TIERS = [
   ["2. Truy vết", "Đã xem Tầng 1 và tự sửa thực chất mà vẫn còn lỗi", "Phản ví dụ nhỏ nhất, câu hỏi gợi mở, ô trả lời tối đa 150 ký tự.", "Vấn đáp Socratic (Paul & Elder, 2007); tìm trợ giúp thích ứng (Aleven và cộng sự, 2003)"],
   ["3. Khái niệm", "Đã trả lời câu hỏi Tầng 2 và tự sửa thêm một lần", "Kiến thức SGK, mã giả, ví dụ tối đa 3 dòng ở bài khác.", "ZPD và giàn giáo (Vygotsky, 1978; van de Pol và cộng sự, 2010)"],
   ["4. Hoàn thiện", "Đạt từ 80% kiểm thử", "Xử lý vùng biên, trình bày theo PEP 8.", "Tính tự chủ (Darvishi và cộng sự, 2024); tự tin năng lực (Bandura, 1997)"],
-  ["Phản tư", "Đạt từ 80% kiểm thử", "Ghi nguyên nhân và cách phòng tránh. Hoàn thành bài = đạt 100% và đã có nhật ký.", "Gỡ lỗi phản tư (Fang và cộng sự, 2025)"]
+  ["5. Ghi chú", "Đạt từ 80% kiểm thử", "Ghi lại nguyên nhân lỗi và cách phòng tránh. Hoàn thành bài = đạt 100% và đã lưu ghi chú.", "Gỡ lỗi phản tư (Fang và cộng sự, 2025)"]
 ];
 
 const TERMS = [
@@ -44,7 +44,7 @@ export function Architecture() {
         <figcaption><FileSpreadsheet size={20} aria-hidden="true" />Mỗi thao tác được ghi vào nhật ký trên máy, xuất ra CSV hoặc JSON để phân tích.</figcaption>
       </figure>
 
-      <h2>Bốn tầng gợi ý và phản tư</h2>
+      <h2>Bốn tầng gợi ý và ghi chú bài học</h2>
       <div className="scroll-x" tabIndex={0} role="group" aria-label="Bốn tầng gợi ý">
         <table className="table">
           <thead><tr><th scope="col">Bước</th><th scope="col">Khi nào mở</th><th scope="col">Học sinh nhận được</th><th scope="col">Cơ sở</th></tr></thead>

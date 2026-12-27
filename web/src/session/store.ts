@@ -210,14 +210,14 @@ export async function requestHint(tier: Tier, question: string) {
             tier,
             title: response.headline,
             body: response.explanation,
-            recovery: response.injection_blocked ? "Sửa hoặc xóa câu hỏi rồi mở lại gợi ý." : "Bấm mở lại để xin gợi ý khác."
+            recovery: response.injection_blocked ? "Sửa hoặc xóa câu hỏi rồi mở lại gợi ý." : "Nhấn Mở gợi ý để nhận gợi ý khác."
           }
         });
       }
     });
   } catch (e) {
     if (state.exerciseId === exercise.id) {
-      set({ notice: { tier, title: "Không gọi được trợ lý AI", body: (e as Error).message, recovery: "Báo giáo viên kiểm tra mục Nguồn AI, hoặc chuyển sang gợi ý soạn sẵn." } });
+      set({ notice: { tier, title: "Không kết nối được với nguồn AI", body: (e as Error).message, recovery: "Báo giáo viên kiểm tra mục Nguồn AI, hoặc chuyển sang gợi ý soạn sẵn." } });
     }
   } finally {
     if (state.exerciseId === exercise.id) set({ pendingTier: null });
@@ -229,7 +229,7 @@ export function answerSocratic(raw: string): string {
   const id = state.exerciseId;
   const answer = raw.trim();
   const blocked = detectPromptInjection(answer).blocked;
-  if (!blocked && answer.length < 3) return "Nhập ít nhất 3 ký tự, ví dụ giá trị biến hoặc nhận xét em tính tay được.";
+  if (!blocked && answer.length < 3) return "Nhập ít nhất 3 ký tự, ví dụ giá trị biến hoặc kết quả tính tay.";
   logger.logEvent({
     exerciseId: id,
     eventType: "SOCRATIC_ANSWER",

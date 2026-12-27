@@ -25,7 +25,7 @@ export function TierPanel({ tier, progress, access, onTrace }: Props) {
   const hint = progress.hints[tier];
   const offer = OFFER[tier];
 
-  if (pendingTier === tier) return <p className="muted" role="status">Đang đọc bài của em và soạn gợi ý…</p>;
+  if (pendingTier === tier) return <p className="muted" role="status">Đang phân tích mã nguồn và tạo gợi ý…</p>;
 
   if (hint && notice?.tier !== tier && !refreshing) {
     return (
@@ -40,7 +40,7 @@ export function TierPanel({ tier, progress, access, onTrace }: Props) {
   }
 
   if (!access.open) {
-    if (progress.evalResult?.all_passed) return <p>Em đã sửa đúng mà không cần bước này.</p>;
+    if (progress.evalResult?.all_passed) return <p>Chương trình đã vượt qua toàn bộ kiểm thử mà không cần dùng bước này.</p>;
     return (
       <div className="stack">
         <h3>{offer.title}</h3>
@@ -88,7 +88,7 @@ export function TierPanel({ tier, progress, access, onTrace }: Props) {
 }
 
 const RUBRIC_ROWS: { key: "correctness" | "boundary" | "structure" | "readability"; label: string; max: number }[] = [
-  { key: "correctness", label: "Tính đúng đắn & sửa hết lỗi", max: 4 },
+  { key: "correctness", label: "Tính đúng đắn", max: 4 },
   { key: "boundary", label: "Xử lý dữ liệu & vùng biên", max: 2 },
   { key: "structure", label: "Cấu trúc thuật toán & hàm", max: 2 },
   { key: "readability", label: "Tính dễ đọc & chú thích (PEP 8)", max: 2 }
@@ -98,9 +98,9 @@ function RubricCard({ quality }: { quality: NonNullable<Progress["evalResult"]>[
   if (!quality) return null;
   const tone = quality.total >= 8 ? "is-ok" : "is-warn";
   return (
-    <section className="rubric" aria-label="Điểm hoàn thiện theo Rubric thang 10">
+    <section className="rubric" aria-label="Điểm đánh giá theo Rubric thang 10">
       <div className="rubric__head">
-        <h4>Đánh giá hoàn thiện (Rubric)</h4>
+        <h4>Điểm đánh giá theo Rubric</h4>
         <strong className={`rubric__score ${tone}`}>{quality.total}/10</strong>
       </div>
       <div className="rubric__bars">
@@ -141,13 +141,13 @@ function Hint({
     <div className="stack hint">
       {outdated && (
         <p className="note note--warn">
-          Gợi ý này viết cho lần chạy trước.{" "}
+          Gợi ý này thuộc lần chạy trước.{" "}
           {canRefresh && <button type="button" className="link" onClick={onRefresh}>Xin gợi ý mới</button>}
         </p>
       )}
       {tier === 4 && progress.evalResult?.quality && <RubricCard quality={progress.evalResult.quality} />}
       <h3>{r.headline}</h3>
-      {tier === 3 && progress.socraticAnswer && <p className="note">Ở bước Truy vết em viết: “{progress.socraticAnswer}”. Đối chiếu ý này với các bước dưới đây.</p>}
+      {tier === 3 && progress.socraticAnswer && <p className="note">Ở bước Truy vết, em đã trả lời: “{progress.socraticAnswer}”. Hãy đối chiếu nhận định này với các bước dưới đây.</p>}
       <p><RichText text={r.explanation} /></p>
       {ce && (
         <>
@@ -171,7 +171,7 @@ function Hint({
       {tier !== 3 && r.action_steps.length > 0 && <div><h4>Các bước gợi ý</h4><ul>{list(r.action_steps)}</ul></div>}
       {tier === 4 && r.refinement_tips.length > 0 && <div><h4>Gợi ý hoàn thiện</h4><ul>{list(r.refinement_tips)}</ul></div>}
       {r.guardrail_triggered && <p className="muted small">Một phần gợi ý đã được ẩn vì chứa sẵn mã lời giải.</p>}
-      {usedMode !== "offline_demo" && <p className="muted small">Gợi ý do AI viết, có thể có chỗ chưa đúng. Hãy kiểm chứng bằng cách chạy lại.</p>}
+      {usedMode !== "offline_demo" && <p className="muted small">Gợi ý do AI tạo ra và có thể còn sai sót. Hãy kiểm chứng bằng cách nhấn Chạy &amp; Kiểm thử.</p>}
     </div>
   );
 }
@@ -187,7 +187,7 @@ function SocraticForm({ saved }: { saved: string }) {
         e.preventDefault();
         const problem = answerSocratic(answer);
         setError(problem);
-        if (!problem) showToast("Đã ghi câu trả lời.");
+        if (!problem) showToast("Đã lưu câu trả lời.");
       }}
     >
       <Field label="Câu trả lời của em" hint={`${answer.length}/${MAX_SOCRATIC_CHARS} ký tự`} error={error}>

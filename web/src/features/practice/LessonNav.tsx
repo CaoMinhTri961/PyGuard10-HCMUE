@@ -11,7 +11,7 @@ export function LessonNav() {
         {EXERCISES.map((ex, i) => {
           const rawPhase = currentPhase(progress[ex.id]);
           const phase = studyGroup === "TEST" && progress[ex.id].evalResult?.all_passed ? "done" : rawPhase;
-          const status = phase === "done" ? "hoàn thành" : phase === "reflect" ? "còn nhật ký phản tư" : phase === "run" ? "chưa chạy" : "đang sửa";
+          const status = phase === "done" ? "hoàn thành" : phase === "reflect" ? "chưa viết ghi chú" : phase === "run" ? "chưa chạy" : "đang sửa";
           const current = ex.id === exerciseId;
           return (
             <li key={ex.id}>

@@ -14,7 +14,7 @@ const STEPS: { id: Step; label: string }[] = [
   { id: 2, label: "Truy vết" },
   { id: 3, label: "Khái niệm" },
   { id: 4, label: "Hoàn thiện" },
-  { id: 5, label: "Phản tư" }
+  { id: 5, label: "Ghi chú" }
 ];
 
 /** Bước hỗ trợ ứng với việc nên làm tiếp theo. */
@@ -94,12 +94,12 @@ export function Coach({ exercise, progress, stale, onTrace }: Props) {
             {done
               ? "Hoàn thành bài tập"
               : result.all_passed
-              ? "Đạt 100% kiểm thử — Hoàn thành nhật ký phản tư"
+              ? "Đạt 100% kiểm thử — Viết ghi chú bài học"
               : "Tự phân tích lỗi và chỉnh sửa"}
           </h2>
           <p>
             {done
-              ? "Chương trình đã đạt toàn bộ trường hợp kiểm thử và nhật ký phản tư đã được lưu."
+              ? "Chương trình đã đạt toàn bộ trường hợp kiểm thử và ghi chú bài học đã được lưu."
               : result.all_passed
               ? "Ghi lại nguyên nhân lỗi và cách kiểm tra lần sau ở mục bên dưới để hoàn thành bài tập."
               : "Đang ở chế độ nhóm đối chứng (không bật trợ lý AI). Sử dụng thông báo Python, Bảng kiểm thử và công cụ Theo dõi biến để tự chỉnh sửa."}

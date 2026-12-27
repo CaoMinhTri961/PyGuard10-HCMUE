@@ -6,7 +6,7 @@ import { Button } from "../../ui";
 
 const EVENTS: Record<string, string> = {
   RUN_CODE: "Chạy chương trình", REQUEST_HINT: "Xin gợi ý", SOCRATIC_ANSWER: "Trả lời câu hỏi",
-  VIEW_TRACE: "Theo dõi biến", SAVE_REFLECTION: "Lưu phản tư", SOLVED: "Đúng tất cả"
+  VIEW_TRACE: "Theo dõi biến", SAVE_REFLECTION: "Lưu ghi chú", SOLVED: "Đạt toàn bộ kiểm thử"
 };
 
 const formatExCode = (id: string) => id.replace(/^ex0*/, "Bài ");
@@ -46,7 +46,7 @@ export function Journal() {
       </div>
 
       <p className="lead">
-        {activeStudent}: {stats.totalRuns} lượt chạy, {stats.totalHints} lượt nhận gợi ý, {stats.reflections} nhật ký phản tư, hoàn thành {stats.completedIds.length}/{EXERCISES.length} bài.
+        {activeStudent}: {stats.totalRuns} lượt chạy, {stats.totalHints} lượt nhận gợi ý, {stats.reflections} ghi chú bài học, hoàn thành {stats.completedIds.length}/{EXERCISES.length} bài.
         Hàng rào can thiệp {stats.guardrailHits} lần (chặn lách luật: {stats.injectionBlocks}).
       </p>
       <div className="actions">
