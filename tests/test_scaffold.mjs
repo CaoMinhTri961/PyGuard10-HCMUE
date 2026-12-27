@@ -235,3 +235,13 @@ test("all offline hints (Tiers 1-4) use formal written Vietnamese, single focus 
     }
   }
 });
+
+test("AI settings default to gemini-3.5-flash-lite and auto-upgrade deprecated Gemini models", async () => {
+  const { DEFAULT_AI_SETTINGS, loadAISettings } = await import("../web/src/core/llm-client.js");
+  assert.equal(DEFAULT_AI_SETTINGS.geminiModel, "gemini-3.5-flash-lite");
+  store["pyguard10_ai_settings_v1"] = JSON.stringify({ mode: "gemini", geminiKey: "k", geminiModel: "gemini-2.5-flash" });
+  assert.equal(loadAISettings().geminiModel, "gemini-3.5-flash-lite");
+  store["pyguard10_ai_settings_v1"] = JSON.stringify({ mode: "gemini", geminiKey: "k", geminiModel: "gemini-2.5-pro" });
+  assert.equal(loadAISettings().geminiModel, "gemini-2.5-pro");
+  delete store["pyguard10_ai_settings_v1"];
+});

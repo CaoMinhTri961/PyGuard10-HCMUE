@@ -33,7 +33,7 @@ export function AISource() {
             </label>
           ))}
         </fieldset>
-        {draft.mode === "gemini" && <>{text("geminiKey", "API key", "password", keyHint)}{text("geminiModel", "Tên mô hình")}</>}
+        {draft.mode === "gemini" && <>{text("geminiKey", "API key", "password", keyHint)}{text("geminiModel", "Tên mô hình", "text", "Mặc định: gemini-3.5-flash-lite (khuyên dùng cho tài khoản AI Studio mới).")}</>}
         {draft.mode === "openai" && <>{text("openaiBaseUrl", "Địa chỉ API")}{text("openaiKey", "API key", "password", keyHint)}{text("openaiModel", "Tên mô hình")}</>}
         <Button variant="primary" type="submit">Lưu</Button>
       </form>

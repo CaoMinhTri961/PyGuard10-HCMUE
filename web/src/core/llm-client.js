@@ -2,7 +2,7 @@
  * Mô-đun kết nối LLM API linh hoạt cho PyGuard 10
  * Hỗ trợ:
  *  1. Chế độ Demo Sư phạm cục bộ (Offline Heuristic + AST) — mặc định, 0 cần API Key
- *  2. Google Gemini API (gemini-2.5-flash / gemini-2.0-flash)
+ *  2. Google Gemini API (mặc định: gemini-3.5-flash-lite)
  *  3. OpenAI-Compatible API (OpenAI, OpenRouter, Groq, Ollama...)
  * Mọi phản hồi từ LLM ĐỀU đi qua enforcePedagogicalGuardrail() trước khi hiển thị.
  */
@@ -16,11 +16,18 @@ import {
 } from "./guardrails.js";
 
 const SETTINGS_KEY = "pyguard10_ai_settings_v1";
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+const DEPRECATED_GEMINI_MODELS = new Set([
+  "gemini-1.5-flash",
+  "gemini-1.5-pro",
+  "gemini-2.0-flash",
+  "gemini-2.5-flash"
+]);
 
 export const DEFAULT_AI_SETTINGS = {
   mode: "offline_demo", // "offline_demo" | "gemini" | "openai"
   geminiKey: "",
-  geminiModel: "gemini-2.5-flash",
+  geminiModel: DEFAULT_GEMINI_MODEL,
   openaiBaseUrl: "https://api.openai.com/v1",
   openaiKey: "",
   openaiModel: "gpt-4o-mini"
@@ -29,7 +36,12 @@ export const DEFAULT_AI_SETTINGS = {
 export function loadAISettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    return raw ? { ...DEFAULT_AI_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_AI_SETTINGS };
+    if (!raw) return { ...DEFAULT_AI_SETTINGS };
+    const merged = { ...DEFAULT_AI_SETTINGS, ...JSON.parse(raw) };
+    if (DEPRECATED_GEMINI_MODELS.has(String(merged.geminiModel || "").trim())) {
+      merged.geminiModel = DEFAULT_GEMINI_MODEL;
+    }
+    return merged;
   } catch {
     return { ...DEFAULT_AI_SETTINGS };
   }
@@ -109,7 +121,7 @@ export async function requestPedagogicalHint({
     }
     const parsed = await callGeminiAPI({
       apiKey: activeSettings.geminiKey.trim(),
-      model: activeSettings.geminiModel?.trim() || "gemini-2.5-flash",
+      model: activeSettings.geminiModel?.trim() || DEFAULT_GEMINI_MODEL,
       systemPrompt,
       userPrompt
     });
@@ -179,6 +191,21 @@ async function callGeminiAPI({ apiKey, model, systemPrompt, userPrompt }) {
 
   if (!res.ok) {
     const errBody = await res.text();
+    if (res.status === 404) {
+      throw new Error(
+        `Mô hình "${model}" không còn khả dụng trên Gemini API (HTTP 404). Hãy đổi sang "${DEFAULT_GEMINI_MODEL}" trong mục Nguồn AI.`
+      );
+    }
+    if (res.status === 401 || res.status === 403) {
+      throw new Error(
+        `Gemini API key không hợp lệ hoặc chưa có quyền truy cập (HTTP ${res.status}). Hãy kiểm tra lại khóa tại Google AI Studio.`
+      );
+    }
+    if (res.status === 429) {
+      throw new Error(
+        `API key đã vượt hạn mức gọi miễn phí tạm thời (HTTP 429). Chờ một phút rồi thử lại hoặc chuyển sang Gợi ý soạn sẵn.`
+      );
+    }
     throw new Error(`Lỗi gọi Gemini API (HTTP ${res.status}): ${errBody.slice(0, 220)}`);
   }
 
